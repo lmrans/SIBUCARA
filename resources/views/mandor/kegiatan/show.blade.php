@@ -15,12 +15,16 @@
                             <dd class="mt-1 text-sm text-gray-900">{{ $kegiatan->nama_kegiatan }}</dd>
                         </div>
                         <div>
+                            <dt class="text-sm font-medium text-gray-500">{{ __('Tanaman') }}</dt>
+                            <dd class="mt-1 text-sm text-gray-900">{{ $kegiatan->tanaman?->nama_tanaman ?? '-' }}</dd>
+                        </div>
+                        <div>
                             <dt class="text-sm font-medium text-gray-500">{{ __('Tanggal') }}</dt>
-                            <dd class="mt-1 text-sm text-gray-900">{{ $kegiatan->tanggal->format('d M Y') }}</dd>
+                            <dd class="mt-1 text-sm text-gray-900">{{ $kegiatan->tanggal?->format('d M Y') ?? '-' }}</dd>
                         </div>
                         <div>
                             <dt class="text-sm font-medium text-gray-500">{{ __('Status') }}</dt>
-                            <dd class="mt-1 text-sm text-gray-900">{{ $statuses[$kegiatan->status] ?? $kegiatan->status }}</dd>
+                            <dd class="mt-1 text-sm text-gray-900">{{ $statuses[$kegiatan->status] ?? $kegiatan->status ?? '-' }}</dd>
                         </div>
                         <div class="sm:col-span-2">
                             <dt class="text-sm font-medium text-gray-500">{{ __('Deskripsi') }}</dt>

@@ -1,8 +1,27 @@
 <?php
 
+use App\Http\Controllers\Mandor\CuacaController as MandorCuacaController;
 use App\Http\Controllers\Mandor\DashboardController as MandorDashboardController;
+use App\Http\Controllers\Mandor\InformasiKeuanganController as MandorInformasiKeuanganController;
+use App\Http\Controllers\Mandor\JadwalController as MandorJadwalController;
 use App\Http\Controllers\Mandor\KegiatanController;
+use App\Http\Controllers\Mandor\LaporanController as MandorLaporanController;
+use App\Http\Controllers\Mandor\LaporanPertanianController as MandorLaporanPertanianController;
+use App\Http\Controllers\Mandor\MonitoringController;
+use App\Http\Controllers\Mandor\NotifikasiController as MandorNotifikasiController;
+use App\Http\Controllers\Mandor\PanenController as MandorPanenController;
+use App\Http\Controllers\Mandor\PengajuanController;
+use App\Http\Controllers\Mandor\PenjualanController as MandorPenjualanController;
+use App\Http\Controllers\Mandor\StokController as MandorStokController;
+use App\Http\Controllers\Mandor\TanamanController as MandorTanamanController;
+use App\Http\Controllers\Mandor\TugasController as MandorTugasController;
+use App\Http\Controllers\Mandor\VerifikasiPekerjaController;
 use App\Http\Controllers\Pekerja\DashboardController as PekerjaDashboardController;
+use App\Http\Controllers\Pekerja\JadwalController as PekerjaJadwalController;
+use App\Http\Controllers\Pekerja\LaporanController as PekerjaLaporanController;
+use App\Http\Controllers\Pekerja\NotifikasiController as PekerjaNotifikasiController;
+use App\Http\Controllers\Pekerja\PengajuanController as PekerjaPengajuanController;
+use App\Http\Controllers\Pekerja\TugasController as PekerjaTugasController;
 use App\Http\Controllers\Pemilik\BudidayaController;
 use App\Http\Controllers\Pemilik\CuacaController;
 use App\Http\Controllers\Pemilik\DashboardController as PemilikDashboardController;
@@ -106,8 +125,60 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/dashboard', [MandorDashboardController::class, 'index'])
                 ->name('dashboard');
 
-            // Kegiatan budidaya
+            // FR-07: pengajuan bergabung ke pertanian
+            Route::resource('pengajuan', PengajuanController::class)
+                ->only(['index', 'create', 'store']);
+
+            // FR-10: verifikasi pendaftaran pekerja
+            Route::resource('verifikasi-pekerja', VerifikasiPekerjaController::class)
+                ->only(['index', 'show', 'update']);
+
+            // FR-11 dan FR-12: tanaman dan kegiatan budidaya
+            Route::resource('tanaman', MandorTanamanController::class);
+
             Route::resource('kegiatan', KegiatanController::class);
+
+            // FR-13 dan FR-14: tugas dan jadwal pekerjaan
+            Route::resource('tugas', MandorTugasController::class)
+                ->parameters(['tugas' => 'tugas']);
+
+            Route::resource('jadwal', MandorJadwalController::class)
+                ->only(['index', 'create', 'store', 'show', 'edit', 'update']);
+
+            // FR-20 dan FR-21: laporan pekerjaan dan validasinya
+            Route::resource('laporan', MandorLaporanController::class)
+                ->only(['index', 'show', 'update']);
+
+            // FR-22 dan FR-23: cuaca dan stok pertanian
+            Route::get('/cuaca', [MandorCuacaController::class, 'index'])
+                ->name('cuaca.index');
+
+            Route::resource('stok', MandorStokController::class);
+
+            // FR-24 sampai FR-29: panen, penjualan, keuangan, dan laporan
+            Route::resource('panen', MandorPanenController::class);
+
+            Route::resource('penjualan', MandorPenjualanController::class)
+                ->only(['index', 'show']);
+
+            Route::get('/informasi-keuangan', [MandorInformasiKeuanganController::class, 'index'])
+                ->name('informasi-keuangan.index');
+
+            Route::get('/laporan-pertanian', [MandorLaporanPertanianController::class, 'index'])
+                ->name('laporan-pertanian.index');
+            Route::get('/laporan-pertanian/pdf', [MandorLaporanPertanianController::class, 'pdf'])
+                ->name('laporan-pertanian.pdf');
+            Route::get('/laporan-pertanian/excel', [MandorLaporanPertanianController::class, 'excel'])
+                ->name('laporan-pertanian.excel');
+
+            // FR-30 sampai FR-32: monitoring, notifikasi, dan informasi terintegrasi
+            Route::get('/monitoring-pekerjaan', [MonitoringController::class, 'index'])
+                ->name('monitoring-pekerjaan.index');
+
+            Route::post('/notifikasi/tandai-semua-dibaca', [MandorNotifikasiController::class, 'tandaiSemuaDibaca'])
+                ->name('notifikasi.tandai-semua-dibaca');
+            Route::resource('notifikasi', MandorNotifikasiController::class)
+                ->only(['index', 'update']);
         });
 
     // Dashboard Pekerja
@@ -116,6 +187,31 @@ Route::middleware(['auth'])->group(function () {
         ->group(function () {
             Route::get('/dashboard', [PekerjaDashboardController::class, 'index'])
                 ->name('dashboard');
+
+            // FR-09: pengajuan bergabung ke pertanian
+            Route::resource('pengajuan', PekerjaPengajuanController::class)
+                ->only(['index', 'create', 'store']);
+
+            // FR-15 dan FR-17: detail tugas dan pembaruan status oleh pekerja
+            Route::resource('tugas', PekerjaTugasController::class)
+                ->only(['index', 'show'])
+                ->parameters(['tugas' => 'tugas']);
+            Route::put('/tugas/{tugas}/status', [PekerjaTugasController::class, 'updateStatus'])
+                ->name('tugas.status');
+
+            // FR-16: jadwal pekerjaan
+            Route::resource('jadwal', PekerjaJadwalController::class)
+                ->only(['index', 'show']);
+
+            // FR-18 dan FR-19: laporan hasil pekerjaan dan bukti
+            Route::resource('laporan', PekerjaLaporanController::class)
+                ->only(['index', 'create', 'store', 'show']);
+
+            // FR-31: notifikasi terkait tugas dan perubahan status
+            Route::post('/notifikasi/tandai-semua-dibaca', [PekerjaNotifikasiController::class, 'tandaiSemuaDibaca'])
+                ->name('notifikasi.tandai-semua-dibaca');
+            Route::resource('notifikasi', PekerjaNotifikasiController::class)
+                ->only(['index', 'update']);
         });
 });
 

@@ -4,21 +4,39 @@ namespace App\Http\Controllers\Mandor;
 
 use App\Http\Controllers\Controller;
 use App\Models\KegiatanBudidaya;
+use App\Models\Tanaman;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 
 class KegiatanController extends Controller
 {
     /**
+     * @return Collection<int, int>
+     */
+    private function pertanianIds(Request $request): Collection
+    {
+        return $request->user()->keanggotaan()
+            ->where('status', 'disetujui')
+            ->pluck('pertanian_id');
+    }
+
+    /**
      * Aturan validasi bersama untuk penyimpanan dan pembaruan kegiatan.
      *
      * @return array<string, array<int, mixed>>
      */
-    private function validationRules(): array
+    private function validationRules(Request $request): array
     {
+        $tanamanIds = Tanaman::query()
+            ->whereIn('pertanian_id', $this->pertanianIds($request))
+            ->pluck('id')
+            ->all();
+
         return [
+            'tanaman_id' => ['required', Rule::exists('tanamen', 'id')->whereIn('id', $tanamanIds)],
             'nama_kegiatan' => ['required', 'string', 'max:255'],
             'tanggal' => ['required', 'date'],
             'deskripsi' => ['nullable', 'string'],
@@ -26,11 +44,22 @@ class KegiatanController extends Controller
         ];
     }
 
+    private function abortIfTidakDikelola(Request $request, KegiatanBudidaya $kegiatan): void
+    {
+        abort_unless($request->user()->isMandor(), 403);
+        abort_unless(
+            $this->pertanianIds($request)->contains($kegiatan->tanaman?->pertanian_id),
+            404
+        );
+    }
+
     public function index(Request $request): View
     {
         abort_unless($request->user()->isMandor(), 403);
 
         $kegiatans = KegiatanBudidaya::query()
+            ->whereHas('tanaman', fn ($q) => $q->whereIn('pertanian_id', $this->pertanianIds($request)))
+            ->with('tanaman.pertanian')
             ->orderByDesc('tanggal')
             ->orderByDesc('id')
             ->paginate(10);
@@ -45,14 +74,20 @@ class KegiatanController extends Controller
     {
         abort_unless($request->user()->isMandor(), 403);
 
-        return view('mandor.kegiatan.create', ['statuses' => KegiatanBudidaya::STATUSES]);
+        return view('mandor.kegiatan.create', [
+            'statuses' => KegiatanBudidaya::STATUSES,
+            'tanamans' => Tanaman::query()
+                ->whereIn('pertanian_id', $this->pertanianIds($request))
+                ->orderBy('nama_tanaman')
+                ->get(['id', 'nama_tanaman']),
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
         abort_unless($request->user()->isMandor(), 403);
 
-        KegiatanBudidaya::create($request->validate($this->validationRules()));
+        KegiatanBudidaya::create($request->validate($this->validationRules($request)));
 
         return redirect()->route('mandor.kegiatan.index')
             ->with('success', 'Kegiatan budidaya berhasil ditambahkan.');
@@ -60,29 +95,33 @@ class KegiatanController extends Controller
 
     public function show(Request $request, KegiatanBudidaya $kegiatan): View
     {
-        abort_unless($request->user()->isMandor(), 403);
+        $this->abortIfTidakDikelola($request, $kegiatan);
 
         return view('mandor.kegiatan.show', [
-            'kegiatan' => $kegiatan,
+            'kegiatan' => $kegiatan->load('tanaman.pertanian'),
             'statuses' => KegiatanBudidaya::STATUSES,
         ]);
     }
 
     public function edit(Request $request, KegiatanBudidaya $kegiatan): View
     {
-        abort_unless($request->user()->isMandor(), 403);
+        $this->abortIfTidakDikelola($request, $kegiatan);
 
         return view('mandor.kegiatan.edit', [
-            'kegiatan' => $kegiatan,
+            'kegiatan' => $kegiatan->load('tanaman.pertanian'),
             'statuses' => KegiatanBudidaya::STATUSES,
+            'tanamans' => Tanaman::query()
+                ->whereIn('pertanian_id', $this->pertanianIds($request))
+                ->orderBy('nama_tanaman')
+                ->get(['id', 'nama_tanaman']),
         ]);
     }
 
     public function update(Request $request, KegiatanBudidaya $kegiatan): RedirectResponse
     {
-        abort_unless($request->user()->isMandor(), 403);
+        $this->abortIfTidakDikelola($request, $kegiatan);
 
-        $kegiatan->update($request->validate($this->validationRules()));
+        $kegiatan->update($request->validate($this->validationRules($request)));
 
         return redirect()->route('mandor.kegiatan.index')
             ->with('success', 'Kegiatan budidaya berhasil diperbarui.');
@@ -90,7 +129,7 @@ class KegiatanController extends Controller
 
     public function destroy(Request $request, KegiatanBudidaya $kegiatan): RedirectResponse
     {
-        abort_unless($request->user()->isMandor(), 403);
+        $this->abortIfTidakDikelola($request, $kegiatan);
 
         $kegiatan->delete();
 

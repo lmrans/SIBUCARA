@@ -63,6 +63,72 @@
                             {{ __('Notifikasi') }}
                         </x-nav-link>
                     @endif
+
+                    @if (Auth::user()->isMandor())
+                        <x-nav-link :href="route('mandor.pengajuan.index')" :active="request()->routeIs('mandor.pengajuan.*')">
+                            {{ __('Pengajuan') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('mandor.verifikasi-pekerja.index')" :active="request()->routeIs('mandor.verifikasi-pekerja.*')">
+                            {{ __('Verifikasi Pekerja') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('mandor.tanaman.index')" :active="request()->routeIs('mandor.tanaman.*')">
+                            {{ __('Tanaman') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('mandor.kegiatan.index')" :active="request()->routeIs('mandor.kegiatan.*')">
+                            {{ __('Budidaya') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('mandor.tugas.index')" :active="request()->routeIs('mandor.tugas.*')">
+                            {{ __('Tugas') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('mandor.jadwal.index')" :active="request()->routeIs('mandor.jadwal.*')">
+                            {{ __('Jadwal') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('mandor.laporan.index')" :active="request()->routeIs('mandor.laporan.*')">
+                            {{ __('Laporan Kerja') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('mandor.monitoring-pekerjaan.index')" :active="request()->routeIs('mandor.monitoring-pekerjaan.*')">
+                            {{ __('Monitoring') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('mandor.stok.index')" :active="request()->routeIs('mandor.stok.*')">
+                            {{ __('Stok') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('mandor.panen.index')" :active="request()->routeIs('mandor.panen.*')">
+                            {{ __('Panen') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('mandor.penjualan.index')" :active="request()->routeIs('mandor.penjualan.*')">
+                            {{ __('Penjualan') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('mandor.informasi-keuangan.index')" :active="request()->routeIs('mandor.informasi-keuangan.*')">
+                            {{ __('Info Keuangan') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('mandor.laporan-pertanian.index')" :active="request()->routeIs('mandor.laporan-pertanian.*')">
+                            {{ __('Laporan Pertanian') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('mandor.cuaca.index')" :active="request()->routeIs('mandor.cuaca.*')">
+                            {{ __('Cuaca') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('mandor.notifikasi.index')" :active="request()->routeIs('mandor.notifikasi.*')">
+                            {{ __('Notifikasi') }}
+                        </x-nav-link>
+                    @endif
+
+                    @if (Auth::user()->isPekerja())
+                        <x-nav-link :href="route('pekerja.pengajuan.index')" :active="request()->routeIs('pekerja.pengajuan.*')">
+                            {{ __('Pengajuan') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('pekerja.tugas.index')" :active="request()->routeIs('pekerja.tugas.*')">
+                            {{ __('Tugas') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('pekerja.jadwal.index')" :active="request()->routeIs('pekerja.jadwal.*')">
+                            {{ __('Jadwal') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('pekerja.laporan.index')" :active="request()->routeIs('pekerja.laporan.*')">
+                            {{ __('Laporan Kerja') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('pekerja.notifikasi.index')" :active="request()->routeIs('pekerja.notifikasi.*')">
+                            {{ __('Notifikasi') }}
+                        </x-nav-link>
+                    @endif
                 </div>
             </div>
 
@@ -163,6 +229,72 @@
                     {{ __('Cuaca') }}
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('pemilik.notifikasi.index')" :active="request()->routeIs('pemilik.notifikasi.*')">
+                    {{ __('Notifikasi') }}
+                </x-responsive-nav-link>
+            @endif
+
+            @if (Auth::user()->isMandor())
+                <x-responsive-nav-link :href="route('mandor.pengajuan.index')" :active="request()->routeIs('mandor.pengajuan.*')">
+                    {{ __('Pengajuan') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('mandor.verifikasi-pekerja.index')" :active="request()->routeIs('mandor.verifikasi-pekerja.*')">
+                    {{ __('Verifikasi Pekerja') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('mandor.tanaman.index')" :active="request()->routeIs('mandor.tanaman.*')">
+                    {{ __('Tanaman') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('mandor.kegiatan.index')" :active="request()->routeIs('mandor.kegiatan.*')">
+                    {{ __('Budidaya') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('mandor.tugas.index')" :active="request()->routeIs('mandor.tugas.*')">
+                    {{ __('Tugas') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('mandor.jadwal.index')" :active="request()->routeIs('mandor.jadwal.*')">
+                    {{ __('Jadwal') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('mandor.laporan.index')" :active="request()->routeIs('mandor.laporan.*')">
+                    {{ __('Laporan Kerja') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('mandor.monitoring-pekerjaan.index')" :active="request()->routeIs('mandor.monitoring-pekerjaan.*')">
+                    {{ __('Monitoring') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('mandor.stok.index')" :active="request()->routeIs('mandor.stok.*')">
+                    {{ __('Stok') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('mandor.panen.index')" :active="request()->routeIs('mandor.panen.*')">
+                    {{ __('Panen') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('mandor.penjualan.index')" :active="request()->routeIs('mandor.penjualan.*')">
+                    {{ __('Penjualan') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('mandor.informasi-keuangan.index')" :active="request()->routeIs('mandor.informasi-keuangan.*')">
+                    {{ __('Info Keuangan') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('mandor.laporan-pertanian.index')" :active="request()->routeIs('mandor.laporan-pertanian.*')">
+                    {{ __('Laporan Pertanian') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('mandor.cuaca.index')" :active="request()->routeIs('mandor.cuaca.*')">
+                    {{ __('Cuaca') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('mandor.notifikasi.index')" :active="request()->routeIs('mandor.notifikasi.*')">
+                    {{ __('Notifikasi') }}
+                </x-responsive-nav-link>
+            @endif
+
+            @if (Auth::user()->isPekerja())
+                <x-responsive-nav-link :href="route('pekerja.pengajuan.index')" :active="request()->routeIs('pekerja.pengajuan.*')">
+                    {{ __('Pengajuan') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('pekerja.tugas.index')" :active="request()->routeIs('pekerja.tugas.*')">
+                    {{ __('Tugas') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('pekerja.jadwal.index')" :active="request()->routeIs('pekerja.jadwal.*')">
+                    {{ __('Jadwal') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('pekerja.laporan.index')" :active="request()->routeIs('pekerja.laporan.*')">
+                    {{ __('Laporan Kerja') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('pekerja.notifikasi.index')" :active="request()->routeIs('pekerja.notifikasi.*')">
                     {{ __('Notifikasi') }}
                 </x-responsive-nav-link>
             @endif

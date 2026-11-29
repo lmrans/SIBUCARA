@@ -26,6 +26,7 @@
                             <thead class="bg-gray-50">
                                 <tr>
                                     <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Nama Kegiatan') }}</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Tanaman') }}</th>
                                     <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Tanggal') }}</th>
                                     <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Status') }}</th>
                                     <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Deskripsi') }}</th>
@@ -39,22 +40,25 @@
                                             <a href="{{ route('mandor.kegiatan.show', $kegiatan) }}" class="text-indigo-600 hover:text-indigo-900">{{ $kegiatan->nama_kegiatan }}</a>
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                            {{ $kegiatan->tanggal->format('d M Y') }}
+                                            {{ $kegiatan->tanaman?->nama_tanaman ?? '-' }}
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                            {{ $kegiatan->tanggal?->format('d M Y') ?? '-' }}
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm">
                                             @switch($kegiatan->status)
                                                 @case('berlangsung')
-                                                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">{{ $statuses[$kegiatan->status] }}</span>
+                                                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">{{ $statuses[$kegiatan->status] ?? $kegiatan->status }}</span>
                                                     @break
                                                 @case('selesai')
-                                                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">{{ $statuses[$kegiatan->status] }}</span>
+                                                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">{{ $statuses[$kegiatan->status] ?? $kegiatan->status }}</span>
                                                     @break
                                                 @default
                                                     <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800">{{ $statuses[$kegiatan->status] ?? $kegiatan->status }}</span>
                                             @endswitch
                                         </td>
                                         <td class="px-6 py-4 text-sm text-gray-500">
-                                            {{ $kegiatan->deskripsi ? Str::limit($kegiatan->deskripsi, 60) : '-' }}
+                                            {{ $kegiatan->deskripsi ? Illuminate\Support\Str::limit($kegiatan->deskripsi, 60) : '-' }}
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                                             <div class="flex items-center gap-3">
@@ -69,7 +73,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="5" class="px-6 py-4 text-center text-sm text-gray-500">
+                                        <td colspan="6" class="px-6 py-4 text-center text-sm text-gray-500">
                                             {{ __('Belum ada kegiatan budidaya.') }}
                                         </td>
                                     </tr>

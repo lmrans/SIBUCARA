@@ -3,14 +3,60 @@
 namespace App\Http\Controllers\Mandor;
 
 use App\Http\Controllers\Controller;
+use App\Models\KegiatanBudidaya;
+use App\Models\Panen;
+use App\Models\Penjualan;
+use App\Models\Stok;
+use App\Models\TransaksiKeuangan;
+use App\Models\Tugas;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request)
+    /**
+     * @return Collection<int, int>
+     */
+    private function pertanianIds(Request $request): Collection
+    {
+        return $request->user()->keanggotaan()
+            ->where('status', 'disetujui')
+            ->pluck('pertanian_id');
+    }
+
+    public function index(Request $request): View
     {
         abort_unless($request->user()->isMandor(), 403);
 
-        return view('dashboard.mandor.index');
+        $pertanianIds = $this->pertanianIds($request);
+
+        $ringkasan = [
+            'kegiatan' => KegiatanBudidaya::query()
+                ->whereHas('tanaman', fn ($q) => $q->whereIn('pertanian_id', $pertanianIds))
+                ->count(),
+            'tugas' => Tugas::query()
+                ->whereHas('budidaya.tanaman', fn ($q) => $q->whereIn('pertanian_id', $pertanianIds))
+                ->count(),
+            'stok' => Stok::query()
+                ->whereIn('pertanian_id', $pertanianIds)
+                ->count(),
+            'panen' => Panen::query()
+                ->whereHas('tanaman', fn ($q) => $q->whereIn('pertanian_id', $pertanianIds))
+                ->count(),
+            'penjualan' => Penjualan::query()
+                ->whereHas('panen.tanaman', fn ($q) => $q->whereIn('pertanian_id', $pertanianIds))
+                ->count(),
+            'pemasukan' => (float) TransaksiKeuangan::query()
+                ->whereIn('pertanian_id', $pertanianIds)
+                ->where('jenis', 'pemasukan')
+                ->sum('jumlah'),
+            'pengeluaran' => (float) TransaksiKeuangan::query()
+                ->whereIn('pertanian_id', $pertanianIds)
+                ->where('jenis', 'pengeluaran')
+                ->sum('jumlah'),
+        ];
+
+        return view('dashboard.mandor.index', ['ringkasan' => $ringkasan]);
     }
 }

@@ -1,0 +1,88 @@
+<x-app-layout>
+    <x-slot name="header">
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ __('Detail Tugas') }}</h2>
+    </x-slot>
+
+    <div class="py-12">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 flex flex-col gap-6">
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="p-6 text-gray-900 flex flex-col gap-6">
+                    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div>
+                            <dt class="text-sm font-medium text-gray-500">{{ __('Judul Tugas') }}</dt>
+                            <dd class="mt-1 text-sm text-gray-900">{{ $tugas->judul_tugas }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm font-medium text-gray-500">{{ __('Kegiatan Budidaya') }}</dt>
+                            <dd class="mt-1 text-sm text-gray-900">{{ $tugas->budidaya?->nama_kegiatan ?? '-' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm font-medium text-gray-500">{{ __('Pekerja') }}</dt>
+                            <dd class="mt-1 text-sm text-gray-900">{{ $tugas->ditugaskanKe?->name ?? '-' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm font-medium text-gray-500">{{ __('Prioritas') }}</dt>
+                            <dd class="mt-1 text-sm text-gray-900">{{ App\Models\Tugas::PRIORITAS[$tugas->prioritas] ?? $tugas->prioritas }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm font-medium text-gray-500">{{ __('Status') }}</dt>
+                            <dd class="mt-1 text-sm text-gray-900">{{ App\Models\Tugas::STATUSES[$tugas->status] ?? $tugas->status }}</dd>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <dt class="text-sm font-medium text-gray-500">{{ __('Deskripsi') }}</dt>
+                            <dd class="mt-1 text-sm text-gray-900 whitespace-pre-line">{{ $tugas->deskripsi ?: '-' }}</dd>
+                        </div>
+                    </dl>
+
+                    <div class="flex items-center gap-4">
+                        <a href="{{ route('mandor.tugas.edit', $tugas) }}" class="inline-flex items-center px-4 py-2 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
+                            {{ __('Edit') }}
+                        </a>
+                        <a href="{{ route('mandor.jadwal.index') }}" class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
+                            {{ __('Lihat Jadwal') }}
+                        </a>
+                        <a href="{{ route('mandor.tugas.index') }}" class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
+                            {{ __('Kembali') }}
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                    <div class="p-6 text-gray-900">
+                        <h3 class="text-sm font-semibold text-gray-900 mb-4">{{ __('Jadwal Pekerjaan') }}</h3>
+                        <div class="flex flex-col gap-3">
+                            @forelse ($tugas->jadwalPekerjaans as $jadwal)
+                                <div class="rounded-md border border-gray-200 p-3 text-sm text-gray-700">
+                                    <p class="font-medium">{{ $jadwal->tanggal?->format('d M Y') }}</p>
+                                    <p>{{ $jadwal->waktu_mulai }} - {{ $jadwal->waktu_selesai ?? '-' }}</p>
+                                    <p class="text-gray-500">{{ $jadwal->keterangan }}</p>
+                                </div>
+                            @empty
+                                <p class="text-sm text-gray-500">{{ __('Belum ada jadwal.') }}</p>
+                            @endforelse
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                    <div class="p-6 text-gray-900">
+                        <h3 class="text-sm font-semibold text-gray-900 mb-4">{{ __('Laporan Pekerjaan') }}</h3>
+                        <div class="flex flex-col gap-3">
+                            @forelse ($tugas->laporanPekerjaans as $laporan)
+                                <div class="rounded-md border border-gray-200 p-3 text-sm text-gray-700">
+                                    <p class="font-medium">{{ $laporan->tanggal_laporan?->format('d M Y') }}</p>
+                                    <p>{{ Illuminate\Support\Str::limit($laporan->deskripsi, 120) }}</p>
+                                    <p class="text-gray-500">{{ $laporan->status_validasi }}</p>
+                                </div>
+                            @empty
+                                <p class="text-sm text-gray-500">{{ __('Belum ada laporan.') }}</p>
+                            @endforelse
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</x-app-layout>
