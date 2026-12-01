@@ -124,7 +124,7 @@
 
                     {{-- PASSWORD --}}
                     <div x-data="{ showPassword: false }">
-                        <div class="flex justify-between items-center mb-2">
+                        <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
                             <label for="password" class="text-sm font-semibold text-slate-700">
                                 Password
                             </label>
@@ -140,6 +140,7 @@
                         <div class="relative">
                             <input
                                 id="password"
+                                type="password"
                                 :type="showPassword ? 'text' : 'password'"
                                 name="password"
                                 required
@@ -149,10 +150,11 @@
 
                             <button type="button"
                                 @click="showPassword = !showPassword"
+                                :aria-label="showPassword ? 'Sembunyikan password' : 'Tampilkan password'"
                                 class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#288140]">
 
                                 <span x-text="showPassword ? 'Sembunyikan' : 'Lihat'"
-                                    class="text-xs font-semibold"></span>
+                                    class="text-xs font-semibold">Lihat</span>
                             </button>
                         </div>
 
@@ -179,8 +181,6 @@
                     <button type="submit"
                         class="w-full py-4 rounded-xl bg-[#288140] text-white font-bold hover:bg-green-700 shadow-lg shadow-green-900/10 transition">
                         Masuk ke SIBUCARA
-
-                        
                     </button>
 
                 </form>
@@ -189,10 +189,12 @@
                 <div class="mt-8 text-center">
                     <p class="text-sm text-slate-500">
                         Belum memiliki akun?
+                        @if (Route::has('register'))
                         <a href="{{ route('register') }}"
                             class="font-bold text-[#288140] hover:text-green-700">
                             Daftar Sekarang
                         </a>
+                        @endif
                     </p>
                 </div>
 

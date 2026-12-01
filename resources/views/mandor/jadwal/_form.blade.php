@@ -20,12 +20,12 @@
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
     <div>
         <x-input-label for="waktu_mulai" :value="__('Waktu Mulai')" />
-        <x-text-input id="waktu_mulai" name="waktu_mulai" type="time" class="mt-1 block w-full" :value="old('waktu_mulai', $jadwal?->waktu_mulai)" required />
+        <x-text-input id="waktu_mulai" name="waktu_mulai" type="time" class="mt-1 block w-full" :value="old('waktu_mulai', $jadwal?->waktu_mulai ? substr($jadwal->waktu_mulai, 0, 5) : '')" required />
         <x-input-error :messages="$errors->get('waktu_mulai')" class="mt-2" />
     </div>
     <div>
         <x-input-label for="waktu_selesai" :value="__('Waktu Selesai')" />
-        <x-text-input id="waktu_selesai" name="waktu_selesai" type="time" class="mt-1 block w-full" :value="old('waktu_selesai', $jadwal?->waktu_selesai)" />
+        <x-text-input id="waktu_selesai" name="waktu_selesai" type="time" class="mt-1 block w-full" :value="old('waktu_selesai', $jadwal?->waktu_selesai ? substr($jadwal->waktu_selesai, 0, 5) : '')" />
         <x-input-error :messages="$errors->get('waktu_selesai')" class="mt-2" />
     </div>
 </div>

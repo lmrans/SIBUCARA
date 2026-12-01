@@ -3,54 +3,54 @@
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ __('Informasi Keuangan') }}</h2>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 flex flex-col gap-6">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900 flex flex-col gap-6">
+    <div class="py-6 sm:py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-6">
+            <div class="bg-white overflow-hidden shadow-sm rounded-lg">
+                <div class="p-4 sm:p-6 text-gray-900 flex flex-col gap-6">
                     <p class="text-sm text-gray-600">{{ __('Data keuangan berikut hanya dapat dilihat oleh Mandor.') }}</p>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
                         <div>
                             <p class="text-sm font-medium text-gray-500">{{ __('Pemasukan') }}</p>
-                            <p class="mt-1 text-xl font-semibold text-gray-900">{{ number_format($pemasukan, 2, ',', '.') }}</p>
+                            <p class="mt-1 text-lg sm:text-xl font-semibold text-gray-900 break-words">{{ number_format($pemasukan, 2, ',', '.') }}</p>
                         </div>
                         <div>
                             <p class="text-sm font-medium text-gray-500">{{ __('Pengeluaran') }}</p>
-                            <p class="mt-1 text-xl font-semibold text-gray-900">{{ number_format($pengeluaran, 2, ',', '.') }}</p>
+                            <p class="mt-1 text-lg sm:text-xl font-semibold text-gray-900 break-words">{{ number_format($pengeluaran, 2, ',', '.') }}</p>
                         </div>
                         <div>
                             <p class="text-sm font-medium text-gray-500">{{ __('Saldo') }}</p>
-                            <p class="mt-1 text-xl font-semibold text-gray-900">{{ number_format($pemasukan - $pengeluaran, 2, ',', '.') }}</p>
+                            <p class="mt-1 text-lg sm:text-xl font-semibold text-gray-900 break-words">{{ number_format($pemasukan - $pengeluaran, 2, ',', '.') }}</p>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900 flex flex-col gap-6">
+            <div class="bg-white overflow-hidden shadow-sm rounded-lg">
+                <div class="p-4 sm:p-6 text-gray-900 flex flex-col gap-6">
                     <div class="overflow-x-auto">
                         <table class="min-w-full divide-y divide-gray-200">
                             <thead class="bg-gray-50">
                                 <tr>
-                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Tanggal') }}</th>
-                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Pertanian') }}</th>
-                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Keterangan') }}</th>
-                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Jenis') }}</th>
-                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Jumlah') }}</th>
+                                    <th scope="col" class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Tanggal') }}</th>
+                                    <th scope="col" class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Pertanian') }}</th>
+                                    <th scope="col" class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Keterangan') }}</th>
+                                    <th scope="col" class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Jenis') }}</th>
+                                    <th scope="col" class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Jumlah') }}</th>
                                 </tr>
                             </thead>
                             <tbody class="bg-white divide-y divide-gray-200">
                                 @forelse ($transaksis as $transaksi)
                                     <tr>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $transaksi->tanggal_transaksi?->format('d M Y') ?? '-' }}</td>
-                                        <td class="px-6 py-4 text-sm text-gray-500">{{ $transaksi->pertanian?->nama_pertanian ?? '-' }}</td>
-                                        <td class="px-6 py-4 text-sm text-gray-900">{{ $transaksi->kategori }} - {{ $transaksi->keterangan }}</td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ App\Models\TransaksiKeuangan::JENIS[$transaksi->jenis] ?? $transaksi->jenis }}</td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ number_format((float) $transaksi->jumlah, 2, ',', '.') }}</td>
+                                        <td class="px-4 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-sm text-gray-500">{{ $transaksi->tanggal_transaksi?->format('d M Y') ?? '-' }}</td>
+                                        <td class="px-4 sm:px-6 py-3 sm:py-4 text-sm text-gray-500">{{ $transaksi->pertanian?->nama_pertanian ?? '-' }}</td>
+                                        <td class="px-4 sm:px-6 py-3 sm:py-4 text-sm text-gray-900">{{ $transaksi->kategori }} - {{ $transaksi->keterangan }}</td>
+                                        <td class="px-4 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-sm text-gray-500">{{ App\Models\TransaksiKeuangan::JENIS[$transaksi->jenis] ?? $transaksi->jenis }}</td>
+                                        <td class="px-4 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-sm text-gray-500">{{ number_format((float) $transaksi->jumlah, 2, ',', '.') }}</td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="5" class="px-6 py-4 text-center text-sm text-gray-500">{{ __('Belum ada transaksi keuangan.') }}</td>
+                                        <td colspan="5" class="px-4 sm:px-6 py-3 sm:py-4 text-center text-sm text-gray-500">{{ __('Belum ada transaksi keuangan.') }}</td>
                                     </tr>
                                 @endforelse
                             </tbody>

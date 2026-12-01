@@ -4,7 +4,7 @@
         <option value="">{{ __('Pilih Kegiatan') }}</option>
         @foreach ($budidayas as $budidaya)
             <option value="{{ $budidaya->id }}" {{ old('budidaya_id', $tugas?->budidaya_id) == $budidaya->id ? 'selected' : '' }}>
-                {{ $budidaya->nama_kegiatan }} - {{ $budidaya->tanaman?->nama_tanaman }}
+                {{ $budidaya->nama_kegiatan }} - {{ $budidaya->tanaman?->nama_tanaman ?? '-' }}
             </option>
         @endforeach
     </select>

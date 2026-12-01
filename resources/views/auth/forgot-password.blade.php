@@ -82,7 +82,7 @@
                     </p>
                 </div>
 
-                @if (config('mail.default') === 'log')
+                @if (app()->environment('local') && config('mail.default') === 'log')
                     <div class="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-800">
                         <p class="font-semibold">Mode pengembangan aktif.</p>
                         <p class="mt-1">
