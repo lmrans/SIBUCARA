@@ -17,6 +17,7 @@ class PengajuanMandorController extends Controller
 
         $pengajuans = Membership::query()
             ->where('status', 'menunggu')
+            ->whereHas('user', fn ($q) => $q->where('role', 'mandor'))
             ->whereHas('pertanian', fn ($q) => $q->where('pemilik_id', $request->user()->id))
             ->with(['user', 'pertanian'])
             ->latest('tanggal_pengajuan')
@@ -29,6 +30,7 @@ class PengajuanMandorController extends Controller
     {
         abort_unless($request->user()->isPemilik(), 403);
         abort_unless($pengajuanMandor->pertanian?->pemilik_id === $request->user()->id, 404);
+        abort_unless($pengajuanMandor->user?->isMandor(), 404);
 
         return view('pemilik.pengajuan-mandor.show', [
             'pengajuan' => $pengajuanMandor->load(['user', 'pertanian']),
@@ -39,6 +41,7 @@ class PengajuanMandorController extends Controller
     {
         abort_unless($request->user()->isPemilik(), 403);
         abort_unless($pengajuanMandor->pertanian?->pemilik_id === $request->user()->id, 404);
+        abort_unless($pengajuanMandor->user?->isMandor(), 404);
 
         $validated = $request->validate([
             'status' => ['required', Rule::in(['disetujui', 'ditolak'])],

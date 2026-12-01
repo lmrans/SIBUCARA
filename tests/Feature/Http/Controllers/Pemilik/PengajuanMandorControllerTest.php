@@ -30,7 +30,12 @@ class PengajuanMandorControllerTest extends TestCase
         $pertanian = Pertanian::factory()->create(['pemilik_id' => $pemilik->id]);
         $pengajuan = Membership::factory()->create([
             'pertanian_id' => $pertanian->id,
-            'user_id' => User::factory()->mandor()->create(['name' => 'Calon Mandor Sendiri']),
+            'user_id' => User::factory()->mandor()->create(['name' => 'Calon Mandor Sendiri'])->id,
+            'status' => 'menunggu',
+        ]);
+        Membership::factory()->create([
+            'pertanian_id' => $pertanian->id,
+            'user_id' => User::factory()->pekerja()->create(['name' => 'Calon Pekerja Sendiri'])->id,
             'status' => 'menunggu',
         ]);
         Membership::factory()->create([
@@ -47,6 +52,7 @@ class PengajuanMandorControllerTest extends TestCase
         $response
             ->assertOk()
             ->assertSee('Calon Mandor Sendiri')
+            ->assertDontSee('Calon Pekerja Sendiri')
             ->assertViewHas('pengajuans', fn ($pengajuans): bool => $pengajuans->total() === 1
                 && $pengajuans->first()->id === $pengajuan->id);
     }
@@ -61,9 +67,12 @@ class PengajuanMandorControllerTest extends TestCase
     #[DataProvider('unprivilegedRoles')]
     public function test_returns_403_for_unprivileged_roles(string $role): void
     {
-        $user = User::factory()->create(['role' => $role]);
+        $unprivilegedUser = match ($role) {
+            'mandor' => User::factory()->mandor()->create(),
+            'pekerja' => User::factory()->pekerja()->create(),
+        };
 
-        $response = $this->actingAs($user)->get(route('pemilik.pengajuan-mandor.index'));
+        $response = $this->actingAs($unprivilegedUser)->get(route('pemilik.pengajuan-mandor.index'));
 
         $response->assertForbidden();
     }
@@ -127,6 +136,40 @@ class PengajuanMandorControllerTest extends TestCase
         );
 
         $response->assertSessionHasErrors('status');
+        $this->assertDatabaseHas('memberships', ['id' => $pengajuan->id, 'status' => 'menunggu']);
+    }
+
+    public function test_returns_404_when_showing_a_worker_application(): void
+    {
+        $pemilik = User::factory()->pemilik()->create();
+        $pertanian = Pertanian::factory()->create(['pemilik_id' => $pemilik->id]);
+        $pengajuan = Membership::factory()->create([
+            'pertanian_id' => $pertanian->id,
+            'user_id' => User::factory()->pekerja()->create()->id,
+            'status' => 'menunggu',
+        ]);
+
+        $response = $this->actingAs($pemilik)->get(route('pemilik.pengajuan-mandor.show', $pengajuan));
+
+        $response->assertNotFound();
+    }
+
+    public function test_returns_404_when_validating_a_worker_application(): void
+    {
+        $pemilik = User::factory()->pemilik()->create();
+        $pertanian = Pertanian::factory()->create(['pemilik_id' => $pemilik->id]);
+        $pengajuan = Membership::factory()->create([
+            'pertanian_id' => $pertanian->id,
+            'user_id' => User::factory()->pekerja()->create()->id,
+            'status' => 'menunggu',
+        ]);
+
+        $response = $this->actingAs($pemilik)->put(
+            route('pemilik.pengajuan-mandor.update', $pengajuan),
+            ['status' => 'disetujui']
+        );
+
+        $response->assertNotFound();
         $this->assertDatabaseHas('memberships', ['id' => $pengajuan->id, 'status' => 'menunggu']);
     }
 

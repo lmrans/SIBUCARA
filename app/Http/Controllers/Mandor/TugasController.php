@@ -88,7 +88,6 @@ class TugasController extends Controller
             'judul_tugas' => ['required', 'string', 'max:255'],
             'deskripsi' => ['nullable', 'string'],
             'prioritas' => ['required', Rule::in(array_keys(Tugas::PRIORITAS))],
-            'status' => ['required', Rule::in(array_keys(Tugas::STATUSES))],
         ];
     }
 
@@ -126,7 +125,6 @@ class TugasController extends Controller
             'budidayas' => $this->budidayaOptions($request),
             'pekerjas' => $this->pekerjaOptions($request),
             'prioritas' => Tugas::PRIORITAS,
-            'statuses' => Tugas::STATUSES,
         ]);
     }
 
@@ -136,6 +134,7 @@ class TugasController extends Controller
 
         $validated = $request->validate($this->validationRules($request));
         $validated['dibuat_oleh'] = $request->user()->id;
+        $validated['status'] = 'terjadwal';
 
         Tugas::create($validated);
 
@@ -166,7 +165,6 @@ class TugasController extends Controller
             'budidayas' => $this->budidayaOptions($request),
             'pekerjas' => $this->pekerjaOptions($request),
             'prioritas' => Tugas::PRIORITAS,
-            'statuses' => Tugas::STATUSES,
         ]);
     }
 

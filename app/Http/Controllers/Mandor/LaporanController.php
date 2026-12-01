@@ -7,6 +7,7 @@ use App\Models\LaporanPekerjaan;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 
@@ -59,12 +60,14 @@ class LaporanController extends Controller
                 'divalidasiOleh',
             ]),
             'statuses' => LaporanPekerjaan::STATUS_VALIDASI,
+            'opsiValidasi' => Arr::except(LaporanPekerjaan::STATUS_VALIDASI, ['menunggu']),
         ]);
     }
 
     public function update(Request $request, LaporanPekerjaan $laporan): RedirectResponse
     {
         $this->abortIfTidakDikelola($request, $laporan);
+        abort_if($laporan->status_validasi !== 'menunggu', 409, 'Laporan ini sudah divalidasi.');
 
         $validated = $request->validate([
             'status_validasi' => ['required', Rule::in(['disetujui', 'ditolak', 'revisi'])],

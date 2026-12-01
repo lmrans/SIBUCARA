@@ -81,7 +81,8 @@ class DashboardControllerTest extends TestCase
             ->assertViewHas('tugasAktif', 2)
             ->assertViewHas('tugasSelesai', 1)
             ->assertViewHas('laporanPerluTindakLanjut', 1)
-            ->assertViewHas('notifikasiBelumDibaca', 1);
+            ->assertViewHas('notifikasiBelumDibaca', 1)
+            ->assertSee('Laporan Ditolak / Revisi');
     }
 
     public function test_dashboard_menampilkan_jadwal_mendatang_dan_status_pengajuan(): void

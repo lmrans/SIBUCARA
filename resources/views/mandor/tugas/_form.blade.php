@@ -46,12 +46,3 @@
     <x-input-error :messages="$errors->get('prioritas')" class="mt-2" />
 </div>
 
-<div>
-    <x-input-label for="status" :value="__('Status')" />
-    <select id="status" name="status" class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" required>
-        @foreach ($statuses as $value => $label)
-            <option value="{{ $value }}" {{ old('status', $tugas?->status) === $value ? 'selected' : '' }}>{{ $label }}</option>
-        @endforeach
-    </select>
-    <x-input-error :messages="$errors->get('status')" class="mt-2" />
-</div>
