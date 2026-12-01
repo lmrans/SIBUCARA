@@ -64,6 +64,7 @@ Route::middleware(['auth'])->group(function () {
     // Dashboard Pemilik
     Route::prefix('pemilik')
         ->name('pemilik.')
+        ->middleware('role:pemilik')
         ->group(function () {
             Route::get('/dashboard', [PemilikDashboardController::class, 'index'])
                 ->name('dashboard');
@@ -121,6 +122,7 @@ Route::middleware(['auth'])->group(function () {
     // Dashboard Mandor
     Route::prefix('mandor')
         ->name('mandor.')
+        ->middleware('role:mandor')
         ->group(function () {
             Route::get('/dashboard', [MandorDashboardController::class, 'index'])
                 ->name('dashboard');
@@ -184,6 +186,7 @@ Route::middleware(['auth'])->group(function () {
     // Dashboard Pekerja
     Route::prefix('pekerja')
         ->name('pekerja.')
+        ->middleware('role:pekerja')
         ->group(function () {
             Route::get('/dashboard', [PekerjaDashboardController::class, 'index'])
                 ->name('dashboard');
