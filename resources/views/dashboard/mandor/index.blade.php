@@ -5,42 +5,36 @@
         </h2>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 flex flex-col gap-6">
-            @if (session('success'))
-                <div class="rounded-md bg-green-50 p-4 text-sm text-green-700">
-                    {{ session('success') }}
-                </div>
-            @endif
-
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900 flex flex-col gap-6">
+    <div class="py-6 sm:py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-6">
+            <div class="bg-white overflow-hidden shadow-sm rounded-lg">
+                <div class="p-4 sm:p-6 text-gray-900 flex flex-col gap-6">
                     <p>{{ __('Selamat datang, Mandor. Kelola kegiatan budidaya di lahan Anda.') }}</p>
 
-                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-                        <div class="rounded-lg border border-gray-200 p-4">
+                    <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4">
+                        <div class="min-w-0 rounded-lg border border-gray-200 p-4">
                             <p class="text-xs font-medium text-gray-500 uppercase">{{ __('Kegiatan') }}</p>
-                            <p class="mt-1 text-xl font-semibold text-gray-900">{{ $ringkasan['kegiatan'] }}</p>
+                            <p class="mt-1 text-lg sm:text-xl font-semibold text-gray-900 break-words">{{ $ringkasan['kegiatan'] }}</p>
                         </div>
-                        <div class="rounded-lg border border-gray-200 p-4">
+                        <div class="min-w-0 rounded-lg border border-gray-200 p-4">
                             <p class="text-xs font-medium text-gray-500 uppercase">{{ __('Tugas') }}</p>
-                            <p class="mt-1 text-xl font-semibold text-gray-900">{{ $ringkasan['tugas'] }}</p>
+                            <p class="mt-1 text-lg sm:text-xl font-semibold text-gray-900 break-words">{{ $ringkasan['tugas'] }}</p>
                         </div>
-                        <div class="rounded-lg border border-gray-200 p-4">
+                        <div class="min-w-0 rounded-lg border border-gray-200 p-4">
                             <p class="text-xs font-medium text-gray-500 uppercase">{{ __('Stok') }}</p>
-                            <p class="mt-1 text-xl font-semibold text-gray-900">{{ $ringkasan['stok'] }}</p>
+                            <p class="mt-1 text-lg sm:text-xl font-semibold text-gray-900 break-words">{{ $ringkasan['stok'] }}</p>
                         </div>
-                        <div class="rounded-lg border border-gray-200 p-4">
+                        <div class="min-w-0 rounded-lg border border-gray-200 p-4">
                             <p class="text-xs font-medium text-gray-500 uppercase">{{ __('Panen') }}</p>
-                            <p class="mt-1 text-xl font-semibold text-gray-900">{{ $ringkasan['panen'] }}</p>
+                            <p class="mt-1 text-lg sm:text-xl font-semibold text-gray-900 break-words">{{ $ringkasan['panen'] }}</p>
                         </div>
-                        <div class="rounded-lg border border-gray-200 p-4">
+                        <div class="min-w-0 rounded-lg border border-gray-200 p-4">
                             <p class="text-xs font-medium text-gray-500 uppercase">{{ __('Penjualan') }}</p>
-                            <p class="mt-1 text-xl font-semibold text-gray-900">{{ $ringkasan['penjualan'] }}</p>
+                            <p class="mt-1 text-lg sm:text-xl font-semibold text-gray-900 break-words">{{ $ringkasan['penjualan'] }}</p>
                         </div>
-                        <div class="rounded-lg border border-gray-200 p-4">
+                        <div class="min-w-0 rounded-lg border border-gray-200 p-4">
                             <p class="text-xs font-medium text-gray-500 uppercase">{{ __('Pemasukan') }}</p>
-                            <p class="mt-1 text-xl font-semibold text-gray-900">{{ number_format($ringkasan['pemasukan'], 2, ',', '.') }}</p>
+                            <p class="mt-1 text-lg sm:text-xl font-semibold text-gray-900 break-words">{{ number_format($ringkasan['pemasukan'], 2, ',', '.') }}</p>
                         </div>
                     </div>
 

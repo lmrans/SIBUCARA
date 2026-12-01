@@ -1,27 +1,32 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('This is a secure area of the application. Please confirm your password before continuing.') }}
-    </div>
+    <x-auth-card :title="__('Konfirmasi Password')"
+                 :subtitle="__('Ini adalah area yang aman. Silakan konfirmasi password Anda sebelum melanjutkan.')">
+        <form method="POST" action="{{ route('password.confirm') }}" class="space-y-6">
+            @csrf
 
-    <form method="POST" action="{{ route('password.confirm') }}">
-        @csrf
+            <div x-data="{ showPassword: false }">
+                <label for="password" class="block text-sm font-semibold text-slate-700 mb-2">{{ __('Password') }}</label>
 
-        <!-- Password -->
-        <div>
-            <x-input-label for="password" :value="__('Password')" />
+                <div class="relative">
+                    <input id="password" type="password" :type="showPassword ? 'text' : 'password'" name="password"
+                           required autofocus autocomplete="current-password" placeholder="{{ __('Masukkan password') }}"
+                           class="w-full px-4 py-3.5 pr-24 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#288140] focus:ring-2 focus:ring-green-100 outline-none transition">
+                    <button type="button" @click="showPassword = !showPassword"
+                            :aria-label="showPassword ? '{{ __('Sembunyikan password') }}' : '{{ __('Tampilkan password') }}'"
+                            class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 hover:text-[#288140]">
+                        <span x-text="showPassword ? '{{ __('Sembunyikan') }}' : '{{ __('Lihat') }}'">{{ __('Lihat') }}</span>
+                    </button>
+                </div>
 
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
+                @error('password')
+                    <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                @enderror
+            </div>
 
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <div class="flex justify-end mt-4">
-            <x-primary-button>
-                {{ __('Confirm') }}
-            </x-primary-button>
-        </div>
-    </form>
+            <button type="submit"
+                    class="w-full py-3.5 rounded-xl bg-[#288140] text-white font-bold hover:bg-green-700 shadow-lg shadow-green-900/10 transition">
+                {{ __('Konfirmasi') }}
+            </button>
+        </form>
+    </x-auth-card>
 </x-guest-layout>

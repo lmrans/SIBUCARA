@@ -8,7 +8,7 @@
 
             <img
                 src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=85"
-                alt="Area pertanian"
+                alt="" aria-hidden="true" loading="lazy"
                 class="absolute inset-0 w-full h-full object-cover">
 
             <div class="absolute inset-0 bg-gradient-to-br from-green-950/95 via-green-900/85 to-green-800/75"></div>
@@ -168,7 +168,7 @@
                             name="email"
                             value="{{ old('email') }}"
                             required
-                            autocomplete="username"
+                            autocomplete="email"
                             placeholder="nama@email.com"
                             class="w-full px-4 py-3.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#288140] focus:ring-2 focus:ring-green-100 outline-none transition">
 
@@ -198,11 +198,11 @@
 
                     {{-- ROLE --}}
                     <div>
-                        <label class="block text-sm font-semibold text-slate-700 mb-3">
+                        <p id="role-label" class="block text-sm font-semibold text-slate-700 mb-3">
                             Daftar Sebagai
-                        </label>
+                        </p>
 
-                        <div class="grid grid-cols-3 gap-3">
+                        <div class="grid grid-cols-3 gap-2 sm:gap-3" role="radiogroup" aria-labelledby="role-label">
 
                             <label class="cursor-pointer">
                                 <input
@@ -213,7 +213,7 @@
                                     {{ old('role') == 'pemilik' ? 'checked' : '' }}
                                     required>
 
-                                <div class="h-full rounded-xl border-2 border-slate-200 bg-white p-3 text-center transition peer-checked:border-[#288140] peer-checked:bg-green-50 hover:border-green-300">
+                                <div class="h-full rounded-xl border-2 border-slate-200 bg-white p-3 text-center transition peer-checked:border-[#288140] peer-checked:bg-green-50 peer-focus-visible:ring-2 peer-focus-visible:ring-green-400 peer-focus-visible:ring-offset-2 hover:border-green-300">
                                     <div class="text-2xl mb-2">👨‍🌾</div>
                                     <span class="text-xs sm:text-sm font-bold text-slate-700">Pemilik</span>
                                 </div>
@@ -227,7 +227,7 @@
                                     class="peer sr-only"
                                     {{ old('role') == 'mandor' ? 'checked' : '' }}>
 
-                                <div class="h-full rounded-xl border-2 border-slate-200 bg-white p-3 text-center transition peer-checked:border-[#288140] peer-checked:bg-green-50 hover:border-green-300">
+                                <div class="h-full rounded-xl border-2 border-slate-200 bg-white p-3 text-center transition peer-checked:border-[#288140] peer-checked:bg-green-50 peer-focus-visible:ring-2 peer-focus-visible:ring-green-400 peer-focus-visible:ring-offset-2 hover:border-green-300">
                                     <div class="text-2xl mb-2">📋</div>
                                     <span class="text-xs sm:text-sm font-bold text-slate-700">Mandor</span>
                                 </div>
@@ -241,7 +241,7 @@
                                     class="peer sr-only"
                                     {{ old('role') == 'pekerja' ? 'checked' : '' }}>
 
-                                <div class="h-full rounded-xl border-2 border-slate-200 bg-white p-3 text-center transition peer-checked:border-[#288140] peer-checked:bg-green-50 hover:border-green-300">
+                                <div class="h-full rounded-xl border-2 border-slate-200 bg-white p-3 text-center transition peer-checked:border-[#288140] peer-checked:bg-green-50 peer-focus-visible:ring-2 peer-focus-visible:ring-green-400 peer-focus-visible:ring-offset-2 hover:border-green-300">
                                     <div class="text-2xl mb-2">🧑‍🌾</div>
                                     <span class="text-xs sm:text-sm font-bold text-slate-700">Pekerja</span>
                                 </div>
@@ -263,6 +263,7 @@
                         <div class="relative">
                             <input
                                 id="password"
+                                type="password"
                                 :type="showPassword ? 'text' : 'password'"
                                 name="password"
                                 required
@@ -272,8 +273,9 @@
 
                             <button type="button"
                                 @click="showPassword = !showPassword"
+                                :aria-label="showPassword ? 'Sembunyikan password' : 'Tampilkan password'"
                                 class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 hover:text-[#288140]">
-                                <span x-text="showPassword ? 'Sembunyikan' : 'Lihat'"></span>
+                                <span x-text="showPassword ? 'Sembunyikan' : 'Lihat'">Lihat</span>
                             </button>
                         </div>
 
@@ -291,6 +293,7 @@
                         <div class="relative">
                             <input
                                 id="password_confirmation"
+                                type="password"
                                 :type="showPassword ? 'text' : 'password'"
                                 name="password_confirmation"
                                 required
@@ -300,10 +303,15 @@
 
                             <button type="button"
                                 @click="showPassword = !showPassword"
+                                :aria-label="showPassword ? 'Sembunyikan password' : 'Tampilkan password'"
                                 class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 hover:text-[#288140]">
-                                <span x-text="showPassword ? 'Sembunyikan' : 'Lihat'"></span>
+                                <span x-text="showPassword ? 'Sembunyikan' : 'Lihat'">Lihat</span>
                             </button>
                         </div>
+
+                        @error('password_confirmation')
+                            <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     {{-- TERMS --}}
@@ -320,6 +328,9 @@
                             Saya menyetujui ketentuan penggunaan dan kebijakan privasi SIBUCARA PRO.
                         </label>
                     </div>
+                    @error('terms')
+                        <p class="-mt-3 text-sm text-red-600">{{ $message }}</p>
+                    @enderror
 
                     {{-- SUBMIT --}}
                     <button type="submit"

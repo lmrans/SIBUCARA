@@ -119,6 +119,7 @@
                         <div class="relative">
                             <input
                                 id="password"
+                                type="password"
                                 :type="showPassword ? 'text' : 'password'"
                                 name="password"
                                 required
@@ -128,8 +129,9 @@
 
                             <button type="button"
                                 @click="showPassword = !showPassword"
+                                :aria-label="showPassword ? 'Sembunyikan password' : 'Tampilkan password'"
                                 class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 hover:text-[#288140]">
-                                <span x-text="showPassword ? 'Sembunyikan' : 'Lihat'"></span>
+                                <span x-text="showPassword ? 'Sembunyikan' : 'Lihat'">Lihat</span>
                             </button>
                         </div>
 
@@ -147,6 +149,7 @@
                         <div class="relative">
                             <input
                                 id="password_confirmation"
+                                type="password"
                                 :type="showPassword ? 'text' : 'password'"
                                 name="password_confirmation"
                                 required
@@ -156,8 +159,9 @@
 
                             <button type="button"
                                 @click="showPassword = !showPassword"
+                                :aria-label="showPassword ? 'Sembunyikan password' : 'Tampilkan password'"
                                 class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 hover:text-[#288140]">
-                                <span x-text="showPassword ? 'Sembunyikan' : 'Lihat'"></span>
+                                <span x-text="showPassword ? 'Sembunyikan' : 'Lihat'">Lihat</span>
                             </button>
                         </div>
 

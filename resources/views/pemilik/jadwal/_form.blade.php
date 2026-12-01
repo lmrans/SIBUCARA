@@ -2,9 +2,10 @@
     <div>
         <x-input-label for="tugas_id" :value="__('Tugas')" />
         <select id="tugas_id" name="tugas_id" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required>
+            <option value="">{{ __('Pilih Tugas') }}</option>
             @foreach ($tugasOptions as $tugas)
                 <option value="{{ $tugas->id }}" @selected(old('tugas_id', $jadwal?->tugas_id) == $tugas->id)>
-                    {{ $tugas->judul_tugas }} — {{ $tugas->budidaya->tanaman->pertanian->nama_pertanian }}
+                    {{ $tugas->judul_tugas }} — {{ $tugas->budidaya?->tanaman?->pertanian?->nama_pertanian ?? '-' }}
                 </option>
             @endforeach
         </select>

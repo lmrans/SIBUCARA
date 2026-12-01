@@ -9,16 +9,21 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
+    <meta name="description" content="SIBUCARA PRO - sistem informasi untuk mengelola budidaya cabai rawit: pertanian, pekerja, jadwal, panen, dan keuangan." />
     <style>
       body {
         font-family: "Plus Jakarta Sans", sans-serif;
       }
       [x-cloak] { display: none !important; }
-      html { scroll-behavior: smooth; }
+      /* scroll halus + offset agar judul section tidak tertutup navbar fixed (h-20) */
+      html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
     </style>
   </head>
   <body class="bg-white text-slate-800">
@@ -30,12 +35,12 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between items-center h-20">
           <!-- Logo -->
-          <div class="flex items-center gap-2">
-            <i class="fas fa-leaf text-[#288140] text-2xl"></i>
+          <a href="#beranda" class="flex items-center gap-2">
+            <i class="fas fa-leaf text-[#288140] text-2xl" aria-hidden="true"></i>
             <span class="font-extrabold text-xl tracking-tight text-slate-800"
               >SIBUCARA<span class="text-[#288140]">PRO</span></span
             >
-          </div>
+          </a>
 
           <!-- Desktop Menu -->
           <div class="hidden md:flex space-x-8">
@@ -48,7 +53,7 @@
             <a
               href="#informasi"
               class="text-slate-500 hover:text-[#288140] font-medium transition"
-              >Berita</a
+              >Informasi</a
             >
             <a
               href="#bantuan"
@@ -59,23 +64,34 @@
 
           <!-- Action Button -->
           <div class="hidden md:flex items-center space-x-4">
-            <a
-              href="{{ route('login') }}"
-              class="text-slate-600 hover:text-[#288140] font-semibold transition"
-              >Masuk</a
-            >
-            <a
-              href="{{ route('register') }}"
-              class="bg-[#288140] hover:bg-[#206833] text-white px-5 py-2.5 rounded-full font-semibold transition shadow-md"
-            >
-              Daftar
-            </a>
+            @auth
+              <a
+                href="{{ route('dashboard') }}"
+                class="bg-[#288140] hover:bg-[#206833] text-white px-5 py-2.5 rounded-full font-semibold transition shadow-md"
+              >
+                Buka Dashboard
+              </a>
+            @else
+              <a
+                href="{{ route('login') }}"
+                class="text-slate-600 hover:text-[#288140] font-semibold transition"
+                >Masuk</a
+              >
+              @if (Route::has('register'))
+                <a
+                  href="{{ route('register') }}"
+                  class="bg-[#288140] hover:bg-[#206833] text-white px-5 py-2.5 rounded-full font-semibold transition shadow-md"
+                >
+                  Daftar
+                </a>
+              @endif
+            @endauth
           </div>
 
           <button type="button" @click="open = !open"
             class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg text-slate-700 hover:bg-green-50"
             aria-label="Buka atau tutup menu navigasi" :aria-expanded="open.toString()">
-            <i class="fas" :class="open ? 'fa-times' : 'fa-bars'"></i>
+            <i class="fas fa-bars" :class="open ? 'fa-times' : 'fa-bars'" aria-hidden="true"></i>
           </button>
         </div>
 
@@ -86,8 +102,14 @@
             <a @click="open = false" href="#informasi" class="font-medium text-slate-600">Informasi</a>
             <a @click="open = false" href="#bantuan" class="font-medium text-slate-600">Bantuan</a>
             <div class="flex flex-col gap-3 border-t border-slate-100 pt-4">
-              <a href="{{ route('login') }}" class="font-semibold text-slate-600">Masuk</a>
-              <a href="{{ route('register') }}" class="rounded-full bg-[#288140] px-5 py-2.5 text-center font-semibold text-white">Daftar</a>
+              @auth
+                <a href="{{ route('dashboard') }}" class="rounded-full bg-[#288140] px-5 py-2.5 text-center font-semibold text-white">Buka Dashboard</a>
+              @else
+                <a href="{{ route('login') }}" class="font-semibold text-slate-600">Masuk</a>
+                @if (Route::has('register'))
+                  <a href="{{ route('register') }}" class="rounded-full bg-[#288140] px-5 py-2.5 text-center font-semibold text-white">Daftar</a>
+                @endif
+              @endauth
             </div>
           </div>
         </div>
@@ -97,12 +119,12 @@
     <!-- Hero Section -->
     <section
       id="beranda"
-      class="relative pt-20 pb-32 lg:pt-32 lg:pb-40 bg-slate-900 overflow-hidden min-h-[600px] flex items-center"
+      class="relative pt-28 pb-20 sm:pb-28 lg:pt-36 lg:pb-40 bg-slate-900 overflow-hidden min-h-[560px] sm:min-h-[600px] flex items-center"
     >
       <!-- Background Image -->
       <img
         src="https://images.unsplash.com/photo-1592982537447-6f2334208f34?q=80&w=2000&auto=format&fit=crop"
-        alt="Farming Background"
+        alt="" aria-hidden="true" fetchpriority="high"
         class="absolute inset-0 w-full h-full object-cover opacity-50"
       />
       <div
@@ -115,7 +137,7 @@
           <div
             class="inline-flex items-center gap-4 bg-black/40 backdrop-blur-sm border border-white/10 rounded-xl p-3 mb-6"
           >
-            <div class="text-2xl font-bold">30°C</div>
+            <div class="text-2xl font-bold" aria-label="Contoh tampilan cuaca">30°C</div>
             <div class="flex gap-2 text-sm text-slate-300">
               <div class="flex flex-col items-center">
                 <i class="fas fa-sun text-yellow-400"></i><span>Sen</span>
@@ -130,12 +152,12 @@
           </div>
 
           <h1
-            class="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight mb-6"
+            class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight mb-6"
           >
-            Kelola Budidaya Cabai Rawit <br />
+            Kelola Budidaya Cabai Rawit <br class="hidden sm:block" />
             <span class="text-[#64d07b]">Lebih Cerdas & Terintegrasi</span>
           </h1>
-          <p class="text-lg text-slate-300 mb-10 leading-relaxed">
+          <p class="text-base sm:text-lg text-slate-300 mb-10 leading-relaxed">
             Kelola kegiatan budidaya cabai rawit secara lebih terstruktur.
             Pantau aktivitas lahan, atur pekerjaan, dan catat perkembangan
             budidaya melalui satu sistem informasi.
@@ -162,7 +184,7 @@
         <div class="flex flex-col lg:flex-row gap-8 items-center">
           <!-- Left: Dashboard Mockup -->
           <div
-            class="w-full lg:w-2/3 bg-slate-900 rounded-2xl p-8 flex items-center justify-center min-h-[400px] shadow-2xl relative overflow-hidden"
+            class="w-full lg:w-2/3 bg-slate-900 rounded-2xl p-8 flex items-center justify-center min-h-[260px] sm:min-h-[400px] shadow-2xl relative overflow-hidden"
           >
             <div
               class="absolute inset-0 opacity-10"
@@ -250,7 +272,7 @@
           Contoh Tampilan Pengelolaan Lahan
         </h2>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <!-- Card 1 -->
           <div
             class="bg-white rounded-xl border border-slate-200 overflow-hidden hover:shadow-lg transition-shadow"
@@ -258,7 +280,7 @@
             <img
               src="https://images.unsplash.com/photo-1599940824399-b87987ceb72a?w=500&auto=format&fit=crop"
               class="w-full h-40 object-cover"
-              alt="Lahan"
+              alt="Foto lahan pertanian" loading="lazy"
             />
             <div class="p-5">
               <div
@@ -278,11 +300,12 @@
                   <i class="fas fa-users w-4"></i> Butuh 5 Pekerja
                 </div>
               </div>
-              <button
-                class="w-full bg-[#eaf4eb] text-[#288140] hover:bg-[#288140] hover:text-white font-semibold py-2 rounded-lg transition-colors border border-[#288140]"
-              >
-                Lihat Detail
-              </button>
+              <a
+              href="{{ auth()->check() ? route('dashboard') : route('login') }}"
+              class="block w-full text-center bg-[#eaf4eb] text-[#288140] hover:bg-[#288140] hover:text-white font-semibold py-2 rounded-lg transition-colors border border-[#288140]"
+            >
+              Lihat Detail
+            </a>
             </div>
           </div>
 
@@ -293,7 +316,7 @@
             <img
               src="https://images.unsplash.com/photo-1592982537447-6f2334208f34?w=500&auto=format&fit=crop"
               class="w-full h-40 object-cover"
-              alt="Lahan"
+              alt="Foto lahan pertanian" loading="lazy"
             />
             <div class="p-5">
               <div
@@ -313,11 +336,12 @@
                   <i class="fas fa-users w-4"></i> Butuh 3 Pekerja
                 </div>
               </div>
-              <button
-                class="w-full bg-[#eaf4eb] text-[#288140] hover:bg-[#288140] hover:text-white font-semibold py-2 rounded-lg transition-colors border border-[#288140]"
-              >
-                Lihat Detail
-              </button>
+              <a
+              href="{{ auth()->check() ? route('dashboard') : route('login') }}"
+              class="block w-full text-center bg-[#eaf4eb] text-[#288140] hover:bg-[#288140] hover:text-white font-semibold py-2 rounded-lg transition-colors border border-[#288140]"
+            >
+              Lihat Detail
+            </a>
             </div>
           </div>
 
@@ -328,7 +352,7 @@
             <img
               src="https://images.unsplash.com/photo-1627920769841-f8c5b61e2286?w=500&auto=format&fit=crop"
               class="w-full h-40 object-cover"
-              alt="Lahan"
+              alt="Foto lahan pertanian" loading="lazy"
             />
             <div class="p-5">
               <div
@@ -348,11 +372,12 @@
                   <i class="fas fa-users w-4"></i> Butuh 8 Pekerja
                 </div>
               </div>
-              <button
-                class="w-full bg-[#eaf4eb] text-[#288140] hover:bg-[#288140] hover:text-white font-semibold py-2 rounded-lg transition-colors border border-[#288140]"
-              >
-                Lihat Detail
-              </button>
+              <a
+              href="{{ auth()->check() ? route('dashboard') : route('login') }}"
+              class="block w-full text-center bg-[#eaf4eb] text-[#288140] hover:bg-[#288140] hover:text-white font-semibold py-2 rounded-lg transition-colors border border-[#288140]"
+            >
+              Lihat Detail
+            </a>
             </div>
           </div>
 
@@ -363,7 +388,7 @@
             <img
               src="https://images.unsplash.com/photo-1599940824399-b87987ceb72a?w=500&auto=format&fit=crop"
               class="w-full h-40 object-cover"
-              alt="Lahan"
+              alt="Foto lahan pertanian" loading="lazy"
             />
             <div class="p-5">
               <div
@@ -385,6 +410,7 @@
               </div>
               <button
                 class="w-full bg-slate-100 text-slate-400 font-semibold py-2 rounded-lg cursor-not-allowed"
+              type="button"
                 disabled
               >
                 Lihat Detail
@@ -402,10 +428,13 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <!-- Art 1 -->
           <div
-            class="relative rounded-2xl overflow-hidden h-72 group cursor-pointer"
+            class="relative rounded-2xl overflow-hidden h-60 sm:h-72 group"
           >
             <img
               src="https://images.unsplash.com/photo-1592982537447-6f2334208f34?w=800&auto=format&fit=crop"
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
               class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             />
             <div
@@ -423,10 +452,13 @@
           </div>
           <!-- Art 2 -->
           <div
-            class="relative rounded-2xl overflow-hidden h-72 group cursor-pointer"
+            class="relative rounded-2xl overflow-hidden h-60 sm:h-72 group"
           >
             <img
               src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800&auto=format&fit=crop"
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
               class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             />
             <div
@@ -444,10 +476,13 @@
           </div>
           <!-- Art 3 -->
           <div
-            class="relative rounded-2xl overflow-hidden h-72 group cursor-pointer"
+            class="relative rounded-2xl overflow-hidden h-60 sm:h-72 group"
           >
             <img
               src="https://images.unsplash.com/photo-1627920769841-f8c5b61e2286?w=800&auto=format&fit=crop"
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
               class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             />
             <div
@@ -471,7 +506,7 @@
     <section class="py-20">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div
-          class="bg-gradient-to-br from-[#eaf4eb] to-[#d1ebd4] rounded-3xl p-8 lg:p-12 flex flex-col lg:flex-row items-center gap-12"
+          class="bg-gradient-to-br from-[#eaf4eb] to-[#d1ebd4] rounded-3xl p-6 sm:p-8 lg:p-12 flex flex-col lg:flex-row items-center gap-8 lg:gap-12"
         >
           <!-- Left Banner -->
           <div class="w-full lg:w-1/2 flex justify-center">
@@ -481,7 +516,7 @@
               >
                 <i class="fas fa-leaf text-5xl text-[#288140]"></i>
               </div>
-              <h2 class="text-4xl font-extrabold text-[#288140] tracking-tight">
+              <h2 class="text-3xl sm:text-4xl font-extrabold text-[#288140] tracking-tight">
                 SIBUCARA<span class="text-slate-800">PRO</span>
               </h2>
               <p
@@ -493,7 +528,7 @@
           </div>
           <!-- Right Content -->
           <div class="w-full lg:w-1/2">
-            <h3 class="text-3xl font-bold mb-4 text-slate-800">
+            <h3 class="text-2xl sm:text-3xl font-bold mb-4 text-slate-800">
               Satu Platform,<br />Pengelolaan Budidaya Cabai Rawit
             </h3>
             <p class="text-slate-600 mb-8 leading-relaxed">
@@ -552,10 +587,10 @@
           <div
             class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100"
           >
-            <div class="flex text-yellow-400 text-sm mb-4">
-              <i class="fas fa-star"></i><i class="fas fa-star"></i
-              ><i class="fas fa-star"></i><i class="fas fa-star"></i
-              ><i class="fas fa-star"></i>
+            <div class="flex text-yellow-400 text-sm mb-4" role="img" aria-label="Penilaian contoh">
+              <i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star"></i
+              ><i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star"></i
+              ><i class="fas fa-star" aria-hidden="true"></i>
             </div>
             <p class="text-slate-600 mb-6 italic">
               "Aplikasi ini sangat membantu saya dalam mengelola pekerja dan
@@ -578,10 +613,10 @@
           <div
             class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100"
           >
-            <div class="flex text-yellow-400 text-sm mb-4">
-              <i class="fas fa-star"></i><i class="fas fa-star"></i
-              ><i class="fas fa-star"></i><i class="fas fa-star"></i
-              ><i class="fas fa-star"></i>
+            <div class="flex text-yellow-400 text-sm mb-4" role="img" aria-label="Penilaian contoh">
+              <i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star"></i
+              ><i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star"></i
+              ><i class="fas fa-star" aria-hidden="true"></i>
             </div>
             <p class="text-slate-600 mb-6 italic">
               "Sangat mudah digunakan. Fitur laporan cuacanya akurat, jadi saya
@@ -603,9 +638,9 @@
           <div
             class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100"
           >
-            <div class="flex text-yellow-400 text-sm mb-4">
-              <i class="fas fa-star"></i><i class="fas fa-star"></i
-              ><i class="fas fa-star"></i><i class="fas fa-star"></i
+            <div class="flex text-yellow-400 text-sm mb-4" role="img" aria-label="Penilaian contoh">
+              <i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star"></i
+              ><i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star"></i
               ><i class="fas fa-star-half-alt"></i>
             </div>
             <p class="text-slate-600 mb-6 italic">
@@ -631,8 +666,8 @@
     <!-- Footer -->
     <footer id="bantuan" class="bg-[#eaf4eb] pt-16 pb-8 border-t border-[#d1ebd4]">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
-          <div class="md:col-span-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 mb-12">
+          <div class="sm:col-span-2">
             <div class="flex items-center gap-2 mb-4">
               <i class="fas fa-leaf text-[#288140] text-2xl"></i>
               <span class="font-extrabold text-xl tracking-tight text-slate-800"
@@ -645,17 +680,17 @@
             <div class="flex gap-4">
               <a
                 href="#bantuan"
-                class="w-10 h-10 rounded-full bg-white flex items-center justify-center text-[#288140] hover:bg-[#288140] hover:text-white transition-colors shadow-sm"
+                aria-label="Facebook" class="w-10 h-10 rounded-full bg-white flex items-center justify-center text-[#288140] hover:bg-[#288140] hover:text-white transition-colors shadow-sm"
                 ><i class="fab fa-facebook-f"></i
               ></a>
               <a
                 href="#bantuan"
-                class="w-10 h-10 rounded-full bg-white flex items-center justify-center text-[#288140] hover:bg-[#288140] hover:text-white transition-colors shadow-sm"
+                aria-label="Instagram" class="w-10 h-10 rounded-full bg-white flex items-center justify-center text-[#288140] hover:bg-[#288140] hover:text-white transition-colors shadow-sm"
                 ><i class="fab fa-instagram"></i
               ></a>
               <a
                 href="#bantuan"
-                class="w-10 h-10 rounded-full bg-white flex items-center justify-center text-[#288140] hover:bg-[#288140] hover:text-white transition-colors shadow-sm"
+                aria-label="YouTube" class="w-10 h-10 rounded-full bg-white flex items-center justify-center text-[#288140] hover:bg-[#288140] hover:text-white transition-colors shadow-sm"
                 ><i class="fab fa-youtube"></i
               ></a>
             </div>
@@ -713,10 +748,10 @@
         </div>
 
         <div
-          class="border-t border-[#d1ebd4] pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-slate-500"
+          class="border-t border-[#d1ebd4] pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-center md:text-left text-sm text-slate-500"
         >
           <p>&copy; {{ date('Y') }} SIBUCARA PRO. Hak cipta dilindungi.</p>
-          <div class="flex gap-4 mt-4 md:mt-0">
+          <div class="flex gap-4">
             <span
               >Dibuat dengan <i class="fas fa-heart text-red-500"></i> di
               Indonesia</span
