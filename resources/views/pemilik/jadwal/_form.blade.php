@@ -1,7 +1,7 @@
 <div class="flex flex-col gap-6">
     <div>
         <x-input-label for="tugas_id" :value="__('Tugas')" />
-        <select id="tugas_id" name="tugas_id" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required>
+        <select id="tugas_id" name="tugas_id" class="mt-1 block w-full rounded-xl border-slate-200 shadow-sm focus:border-green-600 focus:ring-green-600" required>
             <option value="">{{ __('Pilih Tugas') }}</option>
             @foreach ($tugasOptions as $tugas)
                 <option value="{{ $tugas->id }}" @selected(old('tugas_id', $jadwal?->tugas_id) == $tugas->id)>
@@ -34,7 +34,7 @@
 
     <div>
         <x-input-label for="keterangan" :value="__('Keterangan')" />
-        <textarea id="keterangan" name="keterangan" rows="4" class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">{{ old('keterangan', $jadwal?->keterangan) }}</textarea>
+        <textarea id="keterangan" name="keterangan" rows="4" class="mt-1 block w-full border-slate-200 focus:border-green-600 focus:ring-green-600 rounded-xl shadow-sm">{{ old('keterangan', $jadwal?->keterangan) }}</textarea>
         <x-input-error :messages="$errors->get('keterangan')" class="mt-2" />
     </div>
 </div>

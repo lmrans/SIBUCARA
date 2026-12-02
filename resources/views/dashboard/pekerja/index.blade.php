@@ -1,9 +1,23 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Dashboard Pekerja') }}
-        </h2>
-    </x-slot>
+{{--
+    Dashboard Pekerja (desain SIBUCARA PRO).
+    Dari controller (sudah ada): $tugasAktif, $tugasSelesai, $laporanPerluTindakLanjut,
+    $notifikasiBelumDibaca, $jadwals, $pengajuanTerbaru, $statuses.
+    Opsional: $cuaca (bentuk sama dengan halaman Cuaca).
+--}}
+@php
+    $num = fn ($v) => number_format((float) ($v ?? 0), 0, ',', '.');
+    $route = fn (string $name) => Route::has($name) ? route($name) : null;
+    $firstName = \Illuminate\Support\Str::of(Auth::user()->name)->explode(' ')->first();
+    $daftarJadwal = collect($jadwals ?? [])->take(5);
+    $pengajuan = $pengajuanTerbaru ?? null;
+    $statusPengajuan = $pengajuan ? (($statuses ?? [])[$pengajuan->status] ?? ucfirst((string) $pengajuan->status)) : null;
+    $badgePengajuan = match ($pengajuan?->status) {
+        'disetujui' => 'bg-green-100 text-[#2e7d32]',
+        'ditolak' => 'bg-red-100 text-red-700',
+        default => 'bg-yellow-100 text-yellow-800',
+    };
+    $ikonJadwal = ['fa-droplet', 'fa-seedling', 'fa-spa', 'fa-magnifying-glass', 'fa-leaf'];
+@endphp
 
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 flex flex-col gap-6">
@@ -32,6 +46,7 @@
                     <a href="{{ route('pekerja.notifikasi.index') }}" class="mt-3 inline-block text-sm text-indigo-600 hover:text-indigo-900">{{ __('Lihat notifikasi') }}</a>
                 </div>
             </div>
+        </section>
 
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900 flex flex-col gap-4">
@@ -78,12 +93,16 @@
                             — {{ $statuses[$pengajuanTerbaru->status] ?? $pengajuanTerbaru->status }}
                         </p>
                     @else
-                        <p class="text-sm text-gray-500">{{ __('Anda belum mengajukan bergabung ke pertanian.') }}</p>
+                        <x-dash.empty icon="fa-user-plus" :message="__('Anda belum mengajukan bergabung ke pertanian.')"
+                            :action-label="__('Ajukan sekarang')" :action-href="$route('pekerja.pengajuan.index')" />
                     @endif
-                    <div>
-                        <a href="{{ route('pekerja.pengajuan.index') }}" class="text-sm text-indigo-600 hover:text-indigo-900">{{ __('Kelola pengajuan') }}</a>
-                    </div>
-                </div>
+                </x-dash.panel>
+
+                @isset($cuaca)
+                    <x-dash.panel :title="__('Cuaca Hari Ini')">
+                        <x-dash.weather :cuaca="$cuaca" />
+                    </x-dash.panel>
+                @endisset
             </div>
         </div>
     </div>

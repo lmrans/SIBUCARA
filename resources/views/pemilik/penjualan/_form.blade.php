@@ -1,7 +1,7 @@
 <div class="flex flex-col gap-6">
     <div>
         <x-input-label for="panen_id" :value="__('Hasil Panen')" />
-        <select id="panen_id" name="panen_id" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required>
+        <select id="panen_id" name="panen_id" class="mt-1 block w-full rounded-xl border-slate-200 shadow-sm focus:border-green-600 focus:ring-green-600" required>
             <option value="">{{ __('Pilih Hasil Panen') }}</option>
             @foreach ($panens as $panen)
                 <option value="{{ $panen->id }}" @selected(old('panen_id', $penjualan?->panen_id) == $panen->id)>

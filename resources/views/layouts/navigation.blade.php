@@ -1,253 +1,159 @@
+{{--
+    Sidebar aplikasi (desain SIBUCARA PRO).
+    - Desktop (>= lg): sidebar tetap di kiri, lebar 16rem.
+    - Mobile/tablet (< lg): sidebar jadi drawer, dibuka lewat tombol hamburger di topbar
+      (state Alpine `sidebarOpen` ada di <body> pada layouts/app).
+    Route yang belum terdaftar otomatis disembunyikan (Route::has) agar tidak error.
+--}}
 @php
     $user = Auth::user();
 
-    /*
-     * Struktur menu per peran.
-     * - Item tunggal : ['label', 'route', 'pattern']
-     * - Grup dropdown: ['label', 'items' => [ [...], [...] ]]
-     * Route yang belum terdaftar otomatis disembunyikan (Route::has) agar tidak error.
-     */
-    $item = fn (string $label, string $route, ?string $pattern = null) => [
+    $link = fn (string $label, string $route, string $icon, ?string $pattern = null) => [
         'label' => $label,
         'route' => $route,
+        'icon' => $icon,
         'pattern' => $pattern ?? preg_replace('/\.index$/', '.*', $route),
     ];
 
-    $menus = [$item('Dashboard', 'dashboard', 'dashboard')];
+    $sections = [];
 
     if ($user->isPemilik()) {
-        $menus = array_merge($menus, [
-            ['label' => 'Lahan', 'items' => [
-                $item('Pertanian', 'pemilik.pertanian.index'),
-                $item('Tanaman', 'pemilik.tanaman.index'),
-                $item('Budidaya', 'pemilik.budidaya.index'),
-                $item('Jadwal', 'pemilik.jadwal.index'),
-                $item('Monitoring', 'pemilik.monitoring-pekerjaan.index', 'pemilik.monitoring-pekerjaan.*|pemilik.tugas.*'),
-            ]],
-            ['label' => 'Panen & Keuangan', 'items' => [
-                $item('Panen', 'pemilik.panen.index'),
-                $item('Penjualan', 'pemilik.penjualan.index'),
-                $item('Keuangan', 'pemilik.keuangan.index'),
-                $item('Info Keuangan', 'pemilik.informasi-keuangan.index'),
-            ]],
-            ['label' => 'Laporan', 'items' => [
-                $item('Laporan Kerja', 'pemilik.laporan.index'),
-                $item('Laporan Pertanian', 'pemilik.laporan-pertanian.index'),
-            ]],
-            ['label' => 'Pengguna', 'items' => [
-                $item('Data Pengguna', 'pemilik.pengguna.index'),
-                $item('Pengajuan Mandor', 'pemilik.pengajuan-mandor.index'),
-            ]],
-            $item('Cuaca', 'pemilik.cuaca.index'),
-        ]);
-        $notifRoute = 'pemilik.notifikasi.index';
+        $sections = [
+            'Menu Utama' => [
+                $link('Dashboard', 'dashboard', 'fa-house', 'dashboard'),
+                $link('Pertanian', 'pemilik.pertanian.index', 'fa-leaf'),
+                $link('Tanaman', 'pemilik.tanaman.index', 'fa-seedling'),
+                $link('Budidaya', 'pemilik.budidaya.index', 'fa-tractor'),
+                $link('Tugas', 'pemilik.monitoring-pekerjaan.index', 'fa-list-check', 'pemilik.monitoring-pekerjaan.*|pemilik.tugas.*'),
+                $link('Jadwal', 'pemilik.jadwal.index', 'fa-calendar-days'),
+                $link('Stok', 'pemilik.stok.index', 'fa-boxes-stacked'),
+                $link('Panen', 'pemilik.panen.index', 'fa-basket-shopping'),
+                $link('Penjualan', 'pemilik.penjualan.index', 'fa-cart-shopping'),
+                $link('Keuangan', 'pemilik.keuangan.index', 'fa-wallet'),
+                $link('Info Keuangan', 'pemilik.informasi-keuangan.index', 'fa-chart-line'),
+                $link('Laporan Kerja', 'pemilik.laporan.index', 'fa-file-lines'),
+                $link('Laporan Pertanian', 'pemilik.laporan-pertanian.index', 'fa-chart-simple'),
+            ],
+            'Keanggotaan' => [
+                $link('Pengguna', 'pemilik.pengguna.index', 'fa-users'),
+                $link('Pengajuan Mandor', 'pemilik.pengajuan-mandor.index', 'fa-user-clock'),
+            ],
+            'Sistem' => [
+                $link('Cuaca', 'pemilik.cuaca.index', 'fa-cloud-sun'),
+                $link('Notifikasi', 'pemilik.notifikasi.index', 'fa-bell'),
+            ],
+        ];
     } elseif ($user->isMandor()) {
-        $menus = array_merge($menus, [
-            ['label' => 'Lahan', 'items' => [
-                $item('Tanaman', 'mandor.tanaman.index'),
-                $item('Budidaya', 'mandor.kegiatan.index'),
-                $item('Stok', 'mandor.stok.index'),
-            ]],
-            ['label' => 'Pekerjaan', 'items' => [
-                $item('Tugas', 'mandor.tugas.index'),
-                $item('Jadwal', 'mandor.jadwal.index'),
-                $item('Monitoring', 'mandor.monitoring-pekerjaan.index'),
-                $item('Laporan Kerja', 'mandor.laporan.index'),
-            ]],
-            ['label' => 'Panen & Keuangan', 'items' => [
-                $item('Panen', 'mandor.panen.index'),
-                $item('Penjualan', 'mandor.penjualan.index'),
-                $item('Info Keuangan', 'mandor.informasi-keuangan.index'),
-                $item('Laporan Pertanian', 'mandor.laporan-pertanian.index'),
-            ]],
-            ['label' => 'Keanggotaan', 'items' => [
-                $item('Pengajuan Saya', 'mandor.pengajuan.index'),
-                $item('Verifikasi Pekerja', 'mandor.verifikasi-pekerja.index'),
-            ]],
-            $item('Cuaca', 'mandor.cuaca.index'),
-        ]);
-        $notifRoute = 'mandor.notifikasi.index';
+        $sections = [
+            'Menu Utama' => [
+                $link('Dashboard', 'dashboard', 'fa-house', 'dashboard'),
+                $link('Tanaman', 'mandor.tanaman.index', 'fa-seedling'),
+                $link('Budidaya', 'mandor.kegiatan.index', 'fa-tractor'),
+                $link('Tugas', 'mandor.tugas.index', 'fa-clipboard-check'),
+                $link('Jadwal', 'mandor.jadwal.index', 'fa-calendar-days'),
+                $link('Monitoring', 'mandor.monitoring-pekerjaan.index', 'fa-chart-pie'),
+                $link('Pekerja', 'mandor.verifikasi-pekerja.index', 'fa-users'),
+                $link('Stok', 'mandor.stok.index', 'fa-box'),
+                $link('Panen', 'mandor.panen.index', 'fa-basket-shopping'),
+                $link('Penjualan', 'mandor.penjualan.index', 'fa-cart-shopping'),
+                $link('Info Keuangan', 'mandor.informasi-keuangan.index', 'fa-wallet'),
+                $link('Laporan Kerja', 'mandor.laporan.index', 'fa-file-lines'),
+                $link('Laporan Pertanian', 'mandor.laporan-pertanian.index', 'fa-chart-simple'),
+            ],
+            'Lainnya' => [
+                $link('Pengajuan Saya', 'mandor.pengajuan.index', 'fa-paper-plane'),
+                $link('Cuaca', 'mandor.cuaca.index', 'fa-cloud-sun'),
+                $link('Notifikasi', 'mandor.notifikasi.index', 'fa-bell'),
+            ],
+        ];
     } elseif ($user->isPekerja()) {
-        $menus = array_merge($menus, [
-            $item('Tugas', 'pekerja.tugas.index'),
-            $item('Jadwal', 'pekerja.jadwal.index'),
-            $item('Laporan Kerja', 'pekerja.laporan.index'),
-            $item('Pengajuan', 'pekerja.pengajuan.index'),
-        ]);
-        $notifRoute = 'pekerja.notifikasi.index';
+        $sections = [
+            'Menu Utama' => [
+                $link('Dashboard', 'dashboard', 'fa-house', 'dashboard'),
+                $link('Tugas Saya', 'pekerja.tugas.index', 'fa-clipboard-list'),
+                $link('Jadwal Pekerjaan', 'pekerja.jadwal.index', 'fa-calendar-days'),
+                $link('Laporan Saya', 'pekerja.laporan.index', 'fa-file-pen'),
+                $link('Pengajuan', 'pekerja.pengajuan.index', 'fa-paper-plane'),
+            ],
+            'Sistem' => [
+                $link('Notifikasi', 'pekerja.notifikasi.index', 'fa-bell'),
+            ],
+        ];
+    } else {
+        $sections = ['Menu Utama' => [$link('Dashboard', 'dashboard', 'fa-house', 'dashboard')]];
     }
 
-    $notifRoute = isset($notifRoute) && Route::has($notifRoute) ? $notifRoute : null;
+    // Saring route yang tidak ada + tandai yang aktif
+    $sections = collect($sections)
+        ->map(fn ($items) => collect($items)
+            ->filter(fn ($i) => Route::has($i['route']))
+            ->map(fn ($i) => $i + ['active' => request()->routeIs(...explode('|', $i['pattern']))])
+            ->values())
+        ->filter(fn ($items) => $items->isNotEmpty());
 
-    // Buang route yang tidak ada & tandai yang aktif
-    $isActive = fn (array $link) => request()->routeIs(...explode('|', $link['pattern']));
-    $menus = collect($menus)->map(function ($menu) use ($isActive) {
-        if (isset($menu['items'])) {
-            $menu['items'] = collect($menu['items'])->filter(fn ($i) => Route::has($i['route']))
-                ->map(fn ($i) => $i + ['active' => $isActive($i)])->values()->all();
-            $menu['active'] = collect($menu['items'])->contains('active', true);
-            return count($menu['items']) ? $menu : null;
-        }
-        return Route::has($menu['route']) ? $menu + ['active' => $isActive($menu)] : null;
-    })->filter()->values();
-
-    $deskLink = 'inline-flex items-center gap-1 px-3 py-2 rounded-md text-sm font-medium transition duration-150 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500';
-    $deskActive = 'text-indigo-700 bg-indigo-50';
-    $deskIdle = 'text-gray-600 hover:text-gray-900 hover:bg-gray-50';
+    $roleLabel = \App\Models\User::ROLES[$user->role] ?? ucfirst((string) $user->role);
+    $initials = collect(preg_split('/\s+/', trim((string) $user->name)))
+        ->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('') ?: 'U';
 @endphp
 
-<nav x-data="{ open: false }" @keydown.escape.window="open = false" class="bg-white border-b border-gray-100 sticky top-0 z-40">
-    <!-- Primary Navigation Menu -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16 gap-4">
-            <div class="flex min-w-0 items-center gap-6">
-                <!-- Logo -->
-                <a href="{{ route('dashboard') }}" class="flex shrink-0 items-center gap-2">
-                    <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
-                    <span class="hidden sm:inline lg:hidden xl:inline font-extrabold text-gray-800 tracking-tight">SIBUCARA<span class="text-green-700">PRO</span></span>
-                </a>
+<aside id="app-sidebar"
+       class="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] -translate-x-full flex-col bg-[#0f3d2e] text-white shadow-xl transition-transform duration-200 ease-out lg:w-64 lg:translate-x-0 lg:shadow-none"
+       :class="sidebarOpen && '!translate-x-0'"
+       aria-label="{{ __('Navigasi utama') }}">
 
-                <!-- Navigation Links (desktop, mulai lg) -->
-                <div class="hidden lg:flex lg:items-center lg:gap-1">
-                    @foreach ($menus as $menu)
-                        @if (isset($menu['items']))
-                            <div class="relative" x-data="{ sub: false }" @click.outside="sub = false" @keydown.escape="sub = false">
-                                <button type="button" @click="sub = ! sub" :aria-expanded="sub.toString()" aria-haspopup="true"
-                                        class="{{ $deskLink }} {{ $menu['active'] ? $deskActive : $deskIdle }}">
-                                    {{ __($menu['label']) }}
-                                    <svg class="h-4 w-4 transition" :class="sub && 'rotate-180'" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                        <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                    </svg>
-                                </button>
-                                <div x-show="sub" x-cloak x-transition.origin.top.left
-                                     class="absolute left-0 z-50 mt-2 w-56 rounded-md bg-white py-1 shadow-lg ring-1 ring-black/5">
-                                    @foreach ($menu['items'] as $link)
-                                        <a href="{{ route($link['route']) }}" @if ($link['active']) aria-current="page" @endif
-                                           class="block px-4 py-2 text-sm {{ $link['active'] ? 'bg-indigo-50 font-semibold text-indigo-700' : 'text-gray-700 hover:bg-gray-100' }}">
-                                            {{ __($link['label']) }}
-                                        </a>
-                                    @endforeach
-                                </div>
-                            </div>
-                        @else
-                            <a href="{{ route($menu['route']) }}" @if ($menu['active']) aria-current="page" @endif
-                               class="{{ $deskLink }} {{ $menu['active'] ? $deskActive : $deskIdle }}">
-                                {{ __($menu['label']) }}
-                            </a>
-                        @endif
-                    @endforeach
-                </div>
-            </div>
-
-            <div class="flex shrink-0 items-center gap-2">
-                <!-- Notifikasi -->
-                @if ($notifRoute)
-                    <a href="{{ route($notifRoute) }}" title="{{ __('Notifikasi') }}"
-                       class="inline-flex h-10 w-10 items-center justify-center rounded-full transition {{ request()->routeIs(str_replace('.index', '.*', $notifRoute)) ? 'bg-indigo-50 text-indigo-700' : 'text-gray-500 hover:bg-gray-100 hover:text-gray-700' }}">
-                        <span class="sr-only">{{ __('Notifikasi') }}</span>
-                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 00-4-5.7V5a2 2 0 10-4 0v.3C7.7 6.1 6 8.4 6 11v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                        </svg>
-                    </a>
-                @endif
-
-                <!-- Settings Dropdown -->
-                <div class="hidden lg:flex lg:items-center">
-                    <x-dropdown align="right" width="48">
-                        <x-slot name="trigger">
-                            <button class="inline-flex max-w-[9rem] xl:max-w-[14rem] items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
-                                <span class="truncate">{{ $user->name }}</span>
-
-                                <svg class="ms-1 h-4 w-4 shrink-0 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true">
-                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                </svg>
-                            </button>
-                        </x-slot>
-
-                        <x-slot name="content">
-                            <div class="px-4 py-2 border-b border-gray-100">
-                                <p class="truncate text-sm font-medium text-gray-800">{{ $user->name }}</p>
-                                <p class="truncate text-xs text-gray-500">{{ $user->email }}</p>
-                            </div>
-                            <x-dropdown-link :href="route('profile.edit')">
-                                {{ __('Profil') }}
-                            </x-dropdown-link>
-
-                            <!-- Authentication -->
-                            <form method="POST" action="{{ route('logout') }}">
-                                @csrf
-                                <button type="submit" class="block w-full px-4 py-2 text-start text-sm leading-5 text-gray-700 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 transition duration-150 ease-in-out">
-                                    {{ __('Keluar') }}
-                                </button>
-                            </form>
-                        </x-slot>
-                    </x-dropdown>
-                </div>
-
-                <!-- Hamburger (di bawah lg) -->
-                <button type="button" @click="open = ! open" :aria-expanded="open.toString()" aria-controls="mobile-menu"
-                        class="lg:hidden inline-flex items-center justify-center p-2 rounded-md text-gray-500 hover:text-gray-700 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 transition duration-150 ease-in-out">
-                    <span class="sr-only">{{ __('Buka menu') }}</span>
-                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24" aria-hidden="true">
-                        <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                        <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
-            </div>
-        </div>
+    <!-- Brand -->
+    <div class="flex h-20 shrink-0 items-center justify-between gap-3 border-b border-white/10 px-5">
+        <a href="{{ route('dashboard') }}" class="flex min-w-0 items-center gap-3">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-lg text-green-300">
+                <i class="fa-solid fa-leaf" aria-hidden="true"></i>
+            </span>
+            <span class="min-w-0">
+                <span class="block truncate text-lg font-bold leading-tight tracking-tight">SIBUCARA PRO</span>
+                <span class="block truncate text-[11px] font-medium uppercase tracking-wider text-green-200/80">{{ $roleLabel }} • {{ __('Pertanian') }}</span>
+            </span>
+        </a>
+        <button type="button" class="rounded-lg p-2 text-white/70 hover:bg-white/10 hover:text-white lg:hidden"
+                @click="sidebarOpen = false" aria-label="{{ __('Tutup menu') }}">
+            <i class="fa-solid fa-xmark text-lg" aria-hidden="true"></i>
+        </button>
     </div>
 
-    <!-- Responsive Navigation Menu (di bawah lg) -->
-    <div id="mobile-menu" x-show="open" x-cloak x-transition.opacity
-         class="lg:hidden border-t border-gray-100 max-h-[calc(100vh-4rem)] overflow-y-auto">
-        <div class="pt-2 pb-3 space-y-1">
-            @foreach ($menus as $menu)
-                @if (isset($menu['items']))
-                    <div x-data="{ sub: {{ $menu['active'] ? 'true' : 'false' }} }">
-                        <button type="button" @click="sub = ! sub" :aria-expanded="sub.toString()"
-                                class="flex w-full items-center justify-between ps-3 pe-4 py-2 border-l-4 text-start text-base font-medium transition {{ $menu['active'] ? 'border-indigo-400 text-indigo-700' : 'border-transparent text-gray-600 hover:bg-gray-50 hover:text-gray-800' }}">
-                            {{ __($menu['label']) }}
-                            <svg class="h-5 w-5 transition" :class="sub && 'rotate-180'" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                            </svg>
-                        </button>
-                        <div x-show="sub" x-cloak class="bg-gray-50 py-1">
-                            @foreach ($menu['items'] as $link)
-                                <a href="{{ route($link['route']) }}" @if ($link['active']) aria-current="page" @endif
-                                   class="block ps-8 pe-4 py-2 text-sm {{ $link['active'] ? 'font-semibold text-indigo-700' : 'text-gray-600 hover:text-gray-900' }}">
-                                    {{ __($link['label']) }}
-                                </a>
-                            @endforeach
-                        </div>
-                    </div>
-                @else
-                    <x-responsive-nav-link :href="route($menu['route'])" :active="$menu['active']">
-                        {{ __($menu['label']) }}
-                    </x-responsive-nav-link>
-                @endif
-            @endforeach
+    <!-- Menu -->
+    <nav class="sidebar-scroll flex-1 overflow-y-auto px-3 py-5">
+        @foreach ($sections as $title => $items)
+            <p class="mb-2 px-3 text-[11px] font-semibold uppercase tracking-[0.15em] text-green-300/80 {{ $loop->first ? '' : 'mt-6 border-t border-white/10 pt-5' }}">
+                {{ __($title) }}
+            </p>
+            <ul class="space-y-1">
+                @foreach ($items as $item)
+                    <li>
+                        <a href="{{ route($item['route']) }}" @if ($item['active']) aria-current="page" @endif
+                           class="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition
+                                  {{ $item['active'] ? 'bg-[#2e7d32] text-white shadow-lg shadow-black/20' : 'text-white/85 hover:bg-white/10 hover:text-white' }}">
+                            <i class="fa-solid {{ $item['icon'] }} w-5 shrink-0 text-center text-[15px] {{ $item['active'] ? 'text-white' : 'text-white/80 group-hover:text-white' }}" aria-hidden="true"></i>
+                            <span class="truncate">{{ __($item['label']) }}</span>
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        @endforeach
+    </nav>
+
+    <!-- User -->
+    <div class="flex shrink-0 items-center gap-3 border-t border-white/10 px-5 py-4">
+        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-green-100 text-sm font-bold text-[#1b5e20]">{{ $initials }}</span>
+        <div class="min-w-0 flex-1">
+            <p class="truncate text-sm font-semibold">{{ $user->name }}</p>
+            <p class="truncate text-xs text-white/60">{{ $roleLabel }} • SIBUCARA</p>
         </div>
-
-        <!-- Responsive Settings Options -->
-        <div class="pt-4 pb-3 border-t border-gray-200">
-            <div class="px-4">
-                <div class="font-medium text-base text-gray-800 break-words">{{ $user->name }}</div>
-                <div class="font-medium text-sm text-gray-500 break-all">{{ $user->email }}</div>
-            </div>
-
-            <div class="mt-3 space-y-1">
-                <x-responsive-nav-link :href="route('profile.edit')" :active="request()->routeIs('profile.*')">
-                    {{ __('Profil') }}
-                </x-responsive-nav-link>
-
-                <!-- Authentication -->
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="block w-full ps-3 pe-4 py-2 border-l-4 border-transparent text-start text-base font-medium text-gray-600 hover:text-gray-800 hover:bg-gray-50 hover:border-gray-300 focus:outline-none transition duration-150 ease-in-out">
-                        {{ __('Keluar') }}
-                    </button>
-                </form>
-            </div>
-        </div>
+        <a href="{{ route('profile.edit') }}" class="rounded-lg p-2 text-green-300 hover:bg-white/10 hover:text-white" title="{{ __('Pengaturan profil') }}">
+            <span class="sr-only">{{ __('Pengaturan profil') }}</span>
+            <i class="fa-solid fa-gear" aria-hidden="true"></i>
+        </a>
     </div>
-</nav>
+</aside>
+
+<!-- Overlay drawer (mobile) -->
+<div x-show="sidebarOpen" x-cloak x-transition.opacity
+     class="fixed inset-0 z-40 bg-slate-900/50 lg:hidden"
+     @click="sidebarOpen = false" aria-hidden="true"></div>

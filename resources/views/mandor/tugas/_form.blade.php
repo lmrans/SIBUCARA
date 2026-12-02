@@ -1,6 +1,6 @@
 <div>
     <x-input-label for="budidaya_id" :value="__('Kegiatan Budidaya')" />
-    <select id="budidaya_id" name="budidaya_id" class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" required autofocus>
+    <select id="budidaya_id" name="budidaya_id" class="mt-1 block w-full border-slate-200 focus:border-green-600 focus:ring-green-600 rounded-xl shadow-sm" required autofocus>
         <option value="">{{ __('Pilih Kegiatan') }}</option>
         @foreach ($budidayas as $budidaya)
             <option value="{{ $budidaya->id }}" {{ old('budidaya_id', $tugas?->budidaya_id) == $budidaya->id ? 'selected' : '' }}>
@@ -13,7 +13,7 @@
 
 <div>
     <x-input-label for="ditugaskan_ke" :value="__('Pekerja')" />
-    <select id="ditugaskan_ke" name="ditugaskan_ke" class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" required>
+    <select id="ditugaskan_ke" name="ditugaskan_ke" class="mt-1 block w-full border-slate-200 focus:border-green-600 focus:ring-green-600 rounded-xl shadow-sm" required>
         <option value="">{{ __('Pilih Pekerja') }}</option>
         @foreach ($pekerjas as $pekerja)
             <option value="{{ $pekerja->id }}" {{ old('ditugaskan_ke', $tugas?->ditugaskan_ke) == $pekerja->id ? 'selected' : '' }}>
@@ -32,13 +32,13 @@
 
 <div>
     <x-input-label for="deskripsi" :value="__('Deskripsi')" />
-    <textarea id="deskripsi" name="deskripsi" rows="3" class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">{{ old('deskripsi', $tugas?->deskripsi) }}</textarea>
+    <textarea id="deskripsi" name="deskripsi" rows="3" class="mt-1 block w-full border-slate-200 focus:border-green-600 focus:ring-green-600 rounded-xl shadow-sm">{{ old('deskripsi', $tugas?->deskripsi) }}</textarea>
     <x-input-error :messages="$errors->get('deskripsi')" class="mt-2" />
 </div>
 
 <div>
     <x-input-label for="prioritas" :value="__('Prioritas')" />
-    <select id="prioritas" name="prioritas" class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" required>
+    <select id="prioritas" name="prioritas" class="mt-1 block w-full border-slate-200 focus:border-green-600 focus:ring-green-600 rounded-xl shadow-sm" required>
         @foreach ($prioritas as $value => $label)
             <option value="{{ $value }}" {{ old('prioritas', $tugas?->prioritas) === $value ? 'selected' : '' }}>{{ $label }}</option>
         @endforeach

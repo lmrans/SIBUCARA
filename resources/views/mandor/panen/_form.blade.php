@@ -1,6 +1,6 @@
 <div>
     <x-input-label for="tanaman_id" :value="__('Tanaman')" />
-    <select id="tanaman_id" name="tanaman_id" class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" required autofocus>
+    <select id="tanaman_id" name="tanaman_id" class="mt-1 block w-full border-slate-200 focus:border-green-600 focus:ring-green-600 rounded-xl shadow-sm" required autofocus>
         <option value="">{{ __('Pilih Tanaman') }}</option>
         @foreach ($tanamen as $tanaman)
             <option value="{{ $tanaman->id }}" {{ old('tanaman_id', $panen?->tanaman_id) == $tanaman->id ? 'selected' : '' }}>

@@ -1,7 +1,7 @@
 <div class="flex flex-col gap-6">
     <div>
         <x-input-label for="pertanian_id" :value="__('Pertanian')" />
-        <select id="pertanian_id" name="pertanian_id" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required>
+        <select id="pertanian_id" name="pertanian_id" class="mt-1 block w-full rounded-xl border-slate-200 shadow-sm focus:border-green-600 focus:ring-green-600" required>
             <option value="">{{ __('Pilih Pertanian') }}</option>
             @foreach ($pertanians as $pertanian)
                 <option value="{{ $pertanian->id }}" @selected(old('pertanian_id', $tanaman?->pertanian_id) == $pertanian->id)>{{ $pertanian->nama_pertanian }}</option>
@@ -36,7 +36,7 @@
 
     <div>
         <x-input-label for="status" :value="__('Status')" />
-        <select id="status" name="status" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required>
+        <select id="status" name="status" class="mt-1 block w-full rounded-xl border-slate-200 shadow-sm focus:border-green-600 focus:ring-green-600" required>
             @foreach (App\Models\Tanaman::STATUSES as $value => $label)
                 <option value="{{ $value }}" @selected(old('status', $tanaman?->status) === $value)>{{ $label }}</option>
             @endforeach
