@@ -19,7 +19,7 @@
 
     <div>
         <x-input-label for="deskripsi" :value="__('Deskripsi')" />
-        <textarea id="deskripsi" name="deskripsi" rows="4" class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">{{ old('deskripsi', $pertanian?->deskripsi) }}</textarea>
+        <textarea id="deskripsi" name="deskripsi" rows="4" class="mt-1 block w-full border-slate-200 focus:border-green-600 focus:ring-green-600 rounded-xl shadow-sm">{{ old('deskripsi', $pertanian?->deskripsi) }}</textarea>
         <x-input-error :messages="$errors->get('deskripsi')" class="mt-2" />
     </div>
 </div>

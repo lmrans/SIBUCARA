@@ -1,7 +1,7 @@
 <div class="flex flex-col gap-6">
     <div>
         <x-input-label for="tanaman_id" :value="__('Tanaman')" />
-        <select id="tanaman_id" name="tanaman_id" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required>
+        <select id="tanaman_id" name="tanaman_id" class="mt-1 block w-full rounded-xl border-slate-200 shadow-sm focus:border-green-600 focus:ring-green-600" required>
             <option value="">{{ __('Pilih Tanaman') }}</option>
             @foreach ($tanamen as $tanaman)
                 <option value="{{ $tanaman->id }}" @selected(old('tanaman_id', $kegiatan?->tanaman_id) == $tanaman->id)>{{ $tanaman->nama_tanaman }}</option>
@@ -24,13 +24,13 @@
 
     <div>
         <x-input-label for="deskripsi" :value="__('Deskripsi')" />
-        <textarea id="deskripsi" name="deskripsi" rows="4" class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">{{ old('deskripsi', $kegiatan?->deskripsi) }}</textarea>
+        <textarea id="deskripsi" name="deskripsi" rows="4" class="mt-1 block w-full border-slate-200 focus:border-green-600 focus:ring-green-600 rounded-xl shadow-sm">{{ old('deskripsi', $kegiatan?->deskripsi) }}</textarea>
         <x-input-error :messages="$errors->get('deskripsi')" class="mt-2" />
     </div>
 
     <div>
         <x-input-label for="status" :value="__('Status')" />
-        <select id="status" name="status" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required>
+        <select id="status" name="status" class="mt-1 block w-full rounded-xl border-slate-200 shadow-sm focus:border-green-600 focus:ring-green-600" required>
             @foreach (App\Models\KegiatanBudidaya::STATUSES as $value => $label)
                 <option value="{{ $value }}" @selected(old('status', $kegiatan?->status) === $value)>{{ $label }}</option>
             @endforeach

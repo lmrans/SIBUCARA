@@ -11,7 +11,7 @@
     $isImage = \Illuminate\Support\Str::contains($tipe, ['jpg', 'jpeg', 'png', 'image']);
 @endphp
 
-<div {{ $attributes->merge(['class' => 'flex items-center gap-3 rounded-md border border-gray-200 p-3 text-sm text-gray-700']) }}>
+<div {{ $attributes->merge(['class' => 'flex items-center gap-3 rounded-xl border border-slate-200 p-3 text-sm text-gray-700']) }}>
     @if ($url && $isImage)
         <a href="{{ $url }}" target="_blank" rel="noopener noreferrer" class="shrink-0">
             <img src="{{ $url }}" alt="{{ $bukti->nama_file }}" loading="lazy" class="h-14 w-14 rounded object-cover ring-1 ring-gray-200">
@@ -28,7 +28,7 @@
     </div>
 
     @if ($url)
-        <a href="{{ $url }}" target="_blank" rel="noopener noreferrer" class="shrink-0 text-sm font-medium text-indigo-600 hover:text-indigo-900">
+        <a href="{{ $url }}" target="_blank" rel="noopener noreferrer" class="shrink-0 text-sm font-medium text-green-700 hover:text-green-900">
             {{ __('Lihat') }}
         </a>
     @endif

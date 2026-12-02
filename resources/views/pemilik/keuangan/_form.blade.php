@@ -1,7 +1,7 @@
 <div class="flex flex-col gap-6">
     <div>
         <x-input-label for="pertanian_id" :value="__('Pertanian')" />
-        <select id="pertanian_id" name="pertanian_id" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required>
+        <select id="pertanian_id" name="pertanian_id" class="mt-1 block w-full rounded-xl border-slate-200 shadow-sm focus:border-green-600 focus:ring-green-600" required>
             <option value="">{{ __('Pilih Pertanian') }}</option>
             @foreach ($pertanians as $pertanian)
                 <option value="{{ $pertanian->id }}" @selected(old('pertanian_id', $transaksi?->pertanian_id) == $pertanian->id)>{{ $pertanian->nama_pertanian }}</option>
@@ -12,7 +12,7 @@
 
     <div>
         <x-input-label for="jenis" :value="__('Jenis Transaksi')" />
-        <select id="jenis" name="jenis" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required>
+        <select id="jenis" name="jenis" class="mt-1 block w-full rounded-xl border-slate-200 shadow-sm focus:border-green-600 focus:ring-green-600" required>
             @foreach ($jenis as $value => $label)
                 <option value="{{ $value }}" @selected(old('jenis', $transaksi?->jenis) === $value)>{{ $label }}</option>
             @endforeach
@@ -42,7 +42,7 @@
 
     <div>
         <x-input-label for="keterangan" :value="__('Keterangan')" />
-        <textarea id="keterangan" name="keterangan" rows="4" class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" required>{{ old('keterangan', $transaksi?->keterangan) }}</textarea>
+        <textarea id="keterangan" name="keterangan" rows="4" class="mt-1 block w-full border-slate-200 focus:border-green-600 focus:ring-green-600 rounded-xl shadow-sm" required>{{ old('keterangan', $transaksi?->keterangan) }}</textarea>
         <x-input-error :messages="$errors->get('keterangan')" class="mt-2" />
     </div>
 </div>

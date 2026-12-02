@@ -5,26 +5,26 @@
         </h2>
     </x-slot>
 
-    <div class="py-6 sm:py-10">
+    <div class="pt-5 pb-6 sm:pt-6">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-6">
-            <div class="bg-white overflow-hidden shadow-sm rounded-lg">
+            <div class="bg-white overflow-hidden shadow-sm rounded-2xl ring-1 ring-slate-100">
                 <div class="p-4 sm:p-6 text-gray-900">
-                    <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200">
-                            <thead class="bg-gray-50">
+                    <div class="overflow-x-auto rounded-xl border border-slate-100">
+                        <table class="min-w-full divide-y divide-slate-100">
+                            <thead class="bg-slate-50">
                                 <tr>
-                                    <th scope="col" class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Nama') }}</th>
-                                    <th scope="col" class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Username') }}</th>
-                                    <th scope="col" class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Email') }}</th>
-                                    <th scope="col" class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Peran') }}</th>
-                                    <th scope="col" class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Aksi') }}</th>
+                                    <th scope="col" class="px-4 sm:px-6 py-3.5 text-left text-sm font-semibold text-slate-800 whitespace-nowrap">{{ __('Nama') }}</th>
+                                    <th scope="col" class="px-4 sm:px-6 py-3.5 text-left text-sm font-semibold text-slate-800 whitespace-nowrap">{{ __('Username') }}</th>
+                                    <th scope="col" class="px-4 sm:px-6 py-3.5 text-left text-sm font-semibold text-slate-800 whitespace-nowrap">{{ __('Email') }}</th>
+                                    <th scope="col" class="px-4 sm:px-6 py-3.5 text-left text-sm font-semibold text-slate-800 whitespace-nowrap">{{ __('Peran') }}</th>
+                                    <th scope="col" class="px-4 sm:px-6 py-3.5 text-left text-sm font-semibold text-slate-800 whitespace-nowrap">{{ __('Aksi') }}</th>
                                 </tr>
                             </thead>
-                            <tbody class="bg-white divide-y divide-gray-200">
+                            <tbody class="bg-white divide-y divide-slate-100">
                                 @forelse ($penggunas as $pengguna)
                                     <tr>
                                         <td class="px-4 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                                            <a href="{{ route('pemilik.pengguna.show', $pengguna) }}" class="text-indigo-600 hover:text-indigo-900">{{ $pengguna->name }}</a>
+                                            <a href="{{ route('pemilik.pengguna.show', $pengguna) }}" class="text-green-700 hover:text-green-900">{{ $pengguna->name }}</a>
                                         </td>
                                         <td class="px-4 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-sm text-gray-500">{{ $pengguna->username ?: '-' }}</td>
                                         <td class="px-4 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-sm text-gray-500">{{ $pengguna->email }}</td>
@@ -33,8 +33,8 @@
                                         </td>
                                         <td class="px-4 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-sm font-medium">
                                             <div class="flex items-center gap-3">
-                                                <a href="{{ route('pemilik.pengguna.show', $pengguna) }}" class="text-indigo-600 hover:text-indigo-900">{{ __('Detail') }}</a>
-                                                <a href="{{ route('pemilik.pengguna.edit', $pengguna) }}" class="text-indigo-600 hover:text-indigo-900">{{ __('Edit') }}</a>
+                                                <a href="{{ route('pemilik.pengguna.show', $pengguna) }}" class="text-green-700 hover:text-green-900">{{ __('Detail') }}</a>
+                                                <a href="{{ route('pemilik.pengguna.edit', $pengguna) }}" class="text-green-700 hover:text-green-900">{{ __('Edit') }}</a>
                                                 @if ($pengguna->id !== auth()->id())
                                                     <form method="POST" action="{{ route('pemilik.pengguna.destroy', $pengguna) }}" onsubmit="return confirm('{{ __('Yakin ingin menghapus pengguna ini?') }}');">
                                                         @csrf

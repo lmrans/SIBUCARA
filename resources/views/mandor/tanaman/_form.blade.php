@@ -1,6 +1,6 @@
 <div>
     <x-input-label for="pertanian_id" :value="__('Pertanian')" />
-    <select id="pertanian_id" name="pertanian_id" class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" required autofocus>
+    <select id="pertanian_id" name="pertanian_id" class="mt-1 block w-full border-slate-200 focus:border-green-600 focus:ring-green-600 rounded-xl shadow-sm" required autofocus>
         <option value="">{{ __('Pilih Pertanian') }}</option>
         @foreach ($pertanians as $pertanian)
             <option value="{{ $pertanian->id }}" {{ old('pertanian_id', $tanaman?->pertanian_id) == $pertanian->id ? 'selected' : '' }}>
@@ -37,7 +37,7 @@
 
 <div>
     <x-input-label for="status" :value="__('Status')" />
-    <select id="status" name="status" class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" required>
+    <select id="status" name="status" class="mt-1 block w-full border-slate-200 focus:border-green-600 focus:ring-green-600 rounded-xl shadow-sm" required>
         @foreach (App\Models\Tanaman::STATUSES as $value => $label)
             <option value="{{ $value }}" {{ old('status', $tanaman?->status) === $value ? 'selected' : '' }}>{{ $label }}</option>
         @endforeach
