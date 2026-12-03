@@ -73,6 +73,21 @@ class PengajuanControllerTest extends TestCase
             ->assertDontSee('Kebun Menunggu');
     }
 
+    public function test_create_form_preselects_requested_available_pertanian(): void
+    {
+        $pekerja = User::factory()->pekerja()->create();
+        $pertanian = Pertanian::factory()->create();
+
+        $response = $this->actingAs($pekerja)->get(route('pekerja.pengajuan.create', [
+            'pertanian_id' => $pertanian->id,
+        ]));
+
+        $response
+            ->assertOk()
+            ->assertViewHas('pertanianTerpilih', $pertanian->id)
+            ->assertSee('value="'.$pertanian->id.'" selected', false);
+    }
+
     public function test_rejects_empty_payload(): void
     {
         $pekerja = User::factory()->pekerja()->create();

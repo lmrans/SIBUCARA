@@ -37,11 +37,17 @@ class DashboardControllerTest extends TestCase
     {
         $pekerja = User::factory()->pekerja()->create();
 
-        Pertanian::factory()->create([
+        $lahan = Pertanian::factory()->create([
             'nama_pertanian' => 'Kebun Tersedia',
             'lokasi' => 'Majene',
             'luas_lahan' => 2,
             'satuan_luas' => 'hektar',
+            'deskripsi' => 'Lahan subur untuk budidaya cabai.',
+        ]);
+        Membership::factory()->create([
+            'pertanian_id' => $lahan->id,
+            'user_id' => User::factory()->pekerja()->create()->id,
+            'status' => 'disetujui',
         ]);
 
         $response = $this->actingAs($pekerja)->get(route('pekerja.dashboard'));
@@ -52,6 +58,11 @@ class DashboardControllerTest extends TestCase
             ->assertSee('Kebun Tersedia')
             ->assertSee('Majene')
             ->assertSee('2,00 ha')
+            ->assertSee('1 anggota')
+            ->assertSee('Lahan subur untuk budidaya cabai.')
+            ->assertSee('Lamar lahan ini')
+            ->assertSee('Cari nama atau lokasi lahan...')
+            ->assertSee(route('pekerja.pengajuan.create', ['pertanian_id' => $lahan->id]), false)
             ->assertSee('Ajukan Bergabung')
             ->assertSee(route('pekerja.pengajuan.create'), false)
             ->assertDontSee('Jadwal Mendatang');
@@ -140,7 +151,7 @@ class DashboardControllerTest extends TestCase
             ->assertViewHas('tugasSelesai', 1)
             ->assertViewHas('laporanPerluTindakLanjut', 1)
             ->assertViewHas('notifikasiBelumDibaca', 1)
-            ->assertSee('Laporan Ditolak / Revisi');
+            ->assertSee('Laporan Perlu Revisi');
     }
 
     public function test_dashboard_menampilkan_jadwal_mendatang_dan_status_pengajuan(): void

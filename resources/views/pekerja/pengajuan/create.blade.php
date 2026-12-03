@@ -15,7 +15,7 @@
                             <select id="pertanian_id" name="pertanian_id" class="mt-1 block w-full border-slate-200 focus:border-green-600 focus:ring-green-600 rounded-xl shadow-sm" required autofocus>
                                 <option value="">{{ __('Pilih Pertanian') }}</option>
                                 @foreach ($pertanians as $pertanian)
-                                    <option value="{{ $pertanian->id }}" {{ old('pertanian_id') == $pertanian->id ? 'selected' : '' }}>
+                                    <option value="{{ $pertanian->id }}" {{ old('pertanian_id', $pertanianTerpilih ?? null) == $pertanian->id ? 'selected' : '' }}>
                                         {{ $pertanian->nama_pertanian }}@if ($pertanian->lokasi) — {{ $pertanian->lokasi }}@endif
                                     </option>
                                 @endforeach

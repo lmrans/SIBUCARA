@@ -37,7 +37,12 @@ class PengajuanController extends Controller
             ->orderBy('nama_pertanian')
             ->get(['id', 'nama_pertanian', 'lokasi']);
 
-        return view('pekerja.pengajuan.create', ['pertanians' => $pertanians]);
+        $pertanianTerpilih = $pertanians->firstWhere('id', $request->integer('pertanian_id'));
+
+        return view('pekerja.pengajuan.create', [
+            'pertanians' => $pertanians,
+            'pertanianTerpilih' => $pertanianTerpilih?->id,
+        ]);
     }
 
     public function store(Request $request): RedirectResponse

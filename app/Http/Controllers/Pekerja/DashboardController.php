@@ -31,9 +31,12 @@ class DashboardController extends Controller
                 ->whereDoesntHave('memberships', fn ($query) => $query
                     ->where('user_id', $userId)
                     ->whereIn('status', ['menunggu', 'disetujui']))
+                ->withCount([
+                    'memberships as anggota_count' => fn ($query) => $query->where('status', 'disetujui'),
+                ])
                 ->orderBy('nama_pertanian')
-                ->limit(3)
-                ->get(['id', 'nama_pertanian', 'lokasi', 'luas_lahan', 'satuan_luas']);
+                ->limit(6)
+                ->get(['id', 'nama_pertanian', 'lokasi', 'luas_lahan', 'satuan_luas', 'deskripsi']);
 
         $tugasQuery = Tugas::query()
             ->where('ditugaskan_ke', $userId)
