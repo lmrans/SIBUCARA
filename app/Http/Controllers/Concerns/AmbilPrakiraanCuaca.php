@@ -151,6 +151,7 @@ trait AmbilPrakiraanCuaca
                 'suhu' => $item['main']['temp'] ?? null,
                 'kelembapan' => $item['main']['humidity'] ?? null,
                 'curah_hujan' => $item['rain']['3h'] ?? null,
+                'kondisi' => $this->kondisiCuaca($item['weather'][0]['main'] ?? null),
             ])
             ->all();
 
@@ -159,6 +160,20 @@ trait AmbilPrakiraanCuaca
             'lokasi' => $lokasi,
             'prakiraan' => $prakiraan,
         ];
+    }
+
+    private function kondisiCuaca(?string $kondisi): ?string
+    {
+        return match ($kondisi) {
+            'Clear' => 'Cerah',
+            'Clouds' => 'Berawan',
+            'Rain' => 'Hujan',
+            'Drizzle' => 'Gerimis',
+            'Thunderstorm' => 'Hujan Petir',
+            'Snow' => 'Salju',
+            'Mist', 'Fog', 'Haze', 'Smoke' => 'Berkabut',
+            default => null,
+        };
     }
 
     /**

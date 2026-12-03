@@ -133,22 +133,43 @@
 
       <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <div class="max-w-2xl text-white">
-          <!-- Weather Widget Mockup -->
+          <!-- Cuaca Lahan -->
+          @php
+            $cuacaTersedia = ($cuaca['status'] ?? 'error') === 'ok' && ! empty($cuaca['prakiraan']);
+            $cuacaSekarang = $cuacaTersedia ? (array) collect($cuaca['prakiraan'])->first() : [];
+          @endphp
           <div
-            class="inline-flex items-center gap-4 bg-black/40 backdrop-blur-sm border border-white/10 rounded-xl p-3 mb-6"
+            class="inline-flex flex-wrap items-center gap-4 bg-black/40 backdrop-blur-sm border border-white/10 rounded-xl p-3 mb-6"
           >
-            <div class="text-2xl font-bold" aria-label="Contoh tampilan cuaca">30°C</div>
-            <div class="flex gap-2 text-sm text-slate-300">
-              <div class="flex flex-col items-center">
-                <i class="fas fa-sun text-yellow-400"></i><span>Sen</span>
+            @if ($cuacaTersedia)
+              <div>
+                <div class="text-[10px] uppercase tracking-wide text-slate-400">Prakiraan Cuaca</div>
+                <div class="text-2xl font-bold">
+                  {{ $cuacaSekarang['suhu'] !== null ? round((float) $cuacaSekarang['suhu']).'°C' : '-' }}
+                </div>
+                <div class="text-xs text-slate-300">
+                  <i class="fas fa-location-dot me-1"></i>{{ $cuaca['lokasi'] ?? '' }}
+                </div>
+                @if (! empty($cuacaSekarang['kondisi']))
+                  <div class="text-xs text-slate-400">{{ $cuacaSekarang['kondisi'] }}</div>
+                @endif
               </div>
-              <div class="flex flex-col items-center">
-                <i class="fas fa-cloud-sun text-yellow-200"></i><span>Sel</span>
+              <div class="flex gap-3 text-sm text-slate-300">
+                @foreach ($cuacaHarian as $hari)
+                  <div class="flex flex-col items-center gap-1">
+                    <i class="fas {{ $hari['ikon'] }} text-yellow-200" aria-hidden="true"></i>
+                    <span>{{ $hari['label'] }}</span>
+                    @if ($hari['suhu'] !== null)
+                      <span class="text-xs text-slate-400">{{ $hari['suhu'] }}°</span>
+                    @endif
+                  </div>
+                @endforeach
               </div>
-              <div class="flex flex-col items-center">
-                <i class="fas fa-cloud-rain text-blue-300"></i><span>Rab</span>
+            @else
+              <div class="text-sm text-slate-300">
+                <i class="fas fa-cloud-sun me-2" aria-hidden="true"></i>{{ $cuaca['pesan'] ?? 'Prakiraan cuaca belum tersedia.' }}
               </div>
-            </div>
+            @endif
           </div>
 
           <h1
@@ -163,15 +184,19 @@
             budidaya melalui satu sistem informasi.
           </p>
 
-          <!-- Stats -->
-          <div class="flex gap-8 border-t border-white/20 pt-6">
+          <!-- Statistik -->
+          <div class="flex flex-wrap gap-6 sm:gap-8 border-t border-white/20 pt-6">
+            <div>
+              <div class="text-3xl font-bold text-[#64d07b]">{{ $statistik['jumlah_lahan'] }}</div>
+              <div class="text-sm text-slate-300">Lahan Terdaftar</div>
+            </div>
+            <div>
+              <div class="text-3xl font-bold text-[#64d07b]">{{ number_format($statistik['total_luas_hektar'], 2, ',', '.') }} ha</div>
+              <div class="text-sm text-slate-300">Total Luas Lahan</div>
+            </div>
             <div>
               <div class="text-3xl font-bold text-[#64d07b]">3</div>
               <div class="text-sm text-slate-300">Peran Pengguna</div>
-            </div>
-            <div>
-              <div class="text-3xl font-bold text-[#64d07b]">1</div>
-              <div class="text-sm text-slate-300">Sistem Terintegrasi</div>
             </div>
           </div>
         </div>
@@ -214,7 +239,7 @@
           <div
             class="w-full lg:w-1/3 bg-white p-6 rounded-2xl shadow-sm border border-slate-100"
           >
-            <h4 class="font-bold text-lg mb-4">Aktivitas Terkini</h4>
+            <h4 class="font-bold text-lg mb-4">Yang Bisa Anda Kelola</h4>
             <div class="space-y-4">
               <div
                 class="flex items-center gap-3 border-b border-slate-50 pb-3"
@@ -222,12 +247,12 @@
                 <div
                   class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600"
                 >
-                  <i class="fas fa-tint"></i>
+                  <i class="fas fa-map-marked-alt"></i>
                 </div>
                 <div>
-                  <div class="font-semibold text-sm">Aktivitas Penyiraman</div>
+                  <div class="font-semibold text-sm">Lahan & Pekerja</div>
                   <div class="text-xs text-slate-500">
-                    Contoh aktivitas • Blok A
+                    Data lahan, lokasi, luas, dan pekerja terdaftar
                   </div>
                 </div>
               </div>
@@ -237,12 +262,12 @@
                 <div
                   class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center text-green-600"
                 >
-                  <i class="fas fa-seedling"></i>
+                  <i class="fas fa-clipboard-list"></i>
                 </div>
                 <div>
-                  <div class="font-semibold text-sm">Pencatatan Pemupukan</div>
+                  <div class="font-semibold text-sm">Jadwal & Tugas</div>
                   <div class="text-xs text-slate-500">
-                    Contoh aktivitas • Blok B
+                    Penyusunan jadwal dan pemantauan status pekerjaan
                   </div>
                 </div>
               </div>
@@ -250,12 +275,12 @@
                 <div
                   class="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center text-orange-600"
                 >
-                  <i class="fas fa-sun"></i>
+                  <i class="fas fa-cloud-sun"></i>
                 </div>
                 <div>
-                  <div class="font-semibold text-sm">Pemantauan Kondisi Lahan</div>
+                  <div class="font-semibold text-sm">Cuaca Lahan</div>
                   <div class="text-xs text-slate-500">
-                    Contoh informasi pemantauan
+                    Prakiraan cuaca berdasarkan lokasi lahan
                   </div>
                 </div>
               </div>
@@ -265,159 +290,93 @@
       </div>
     </section>
 
-    <!-- Rekrutmen Mandor / Lahan Section -->
+    <!-- Lahan Terdaftar -->
     <section class="py-16">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 class="text-2xl font-bold mb-8 border-b pb-4">
-          Contoh Tampilan Pengelolaan Lahan
-        </h2>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <!-- Card 1 -->
-          <div
-            class="bg-white rounded-xl border border-slate-200 overflow-hidden hover:shadow-lg transition-shadow"
-          >
-            <img
-              src="https://images.unsplash.com/photo-1599940824399-b87987ceb72a?w=500&auto=format&fit=crop"
-              class="w-full h-40 object-cover"
-              alt="Foto lahan pertanian" loading="lazy"
-            />
-            <div class="p-5">
-              <div
-                class="text-xs font-bold text-white bg-green-600 px-2 py-1 rounded inline-block mb-2"
-              >
-                Tersedia
-              </div>
-              <h3 class="font-bold text-lg mb-2">Lahan Cabai Merah</h3>
-              <div class="space-y-2 text-sm text-slate-600 mb-4">
-                <div class="flex items-center gap-2">
-                  <i class="fas fa-map-marker-alt w-4"></i> Malang, Jawa Timur
-                </div>
-                <div class="flex items-center gap-2">
-                  <i class="fas fa-expand w-4"></i> 2 Hektar
-                </div>
-                <div class="flex items-center gap-2">
-                  <i class="fas fa-users w-4"></i> Butuh 5 Pekerja
-                </div>
-              </div>
-              <a
-              href="{{ auth()->check() ? route('dashboard') : route('login') }}"
-              class="block w-full text-center bg-[#eaf4eb] text-[#288140] hover:bg-[#288140] hover:text-white font-semibold py-2 rounded-lg transition-colors border border-[#288140]"
-            >
-              Lihat Detail
-            </a>
-            </div>
+        <div
+          class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between mb-8 border-b pb-4"
+        >
+          <div>
+            <h2 class="text-2xl font-bold">Lahan Terdaftar</h2>
+            <p class="mt-1 text-sm text-slate-500">
+              Data lahan yang tercatat langsung di sistem SIBUCARA PRO.
+            </p>
           </div>
-
-          <!-- Card 2 -->
-          <div
-            class="bg-white rounded-xl border border-slate-200 overflow-hidden hover:shadow-lg transition-shadow"
-          >
-            <img
-              src="https://images.unsplash.com/photo-1592982537447-6f2334208f34?w=500&auto=format&fit=crop"
-              class="w-full h-40 object-cover"
-              alt="Foto lahan pertanian" loading="lazy"
-            />
-            <div class="p-5">
-              <div
-                class="text-xs font-bold text-white bg-green-600 px-2 py-1 rounded inline-block mb-2"
-              >
-                Tersedia
-              </div>
-              <h3 class="font-bold text-lg mb-2">Lahan Cabai Rawit</h3>
-              <div class="space-y-2 text-sm text-slate-600 mb-4">
-                <div class="flex items-center gap-2">
-                  <i class="fas fa-map-marker-alt w-4"></i> Kediri, Jawa Timur
-                </div>
-                <div class="flex items-center gap-2">
-                  <i class="fas fa-expand w-4"></i> 1.5 Hektar
-                </div>
-                <div class="flex items-center gap-2">
-                  <i class="fas fa-users w-4"></i> Butuh 3 Pekerja
-                </div>
-              </div>
-              <a
-              href="{{ auth()->check() ? route('dashboard') : route('login') }}"
-              class="block w-full text-center bg-[#eaf4eb] text-[#288140] hover:bg-[#288140] hover:text-white font-semibold py-2 rounded-lg transition-colors border border-[#288140]"
-            >
-              Lihat Detail
-            </a>
-            </div>
-          </div>
-
-          <!-- Card 3 -->
-          <div
-            class="bg-white rounded-xl border border-slate-200 overflow-hidden hover:shadow-lg transition-shadow"
-          >
-            <img
-              src="https://images.unsplash.com/photo-1627920769841-f8c5b61e2286?w=500&auto=format&fit=crop"
-              class="w-full h-40 object-cover"
-              alt="Foto lahan pertanian" loading="lazy"
-            />
-            <div class="p-5">
-              <div
-                class="text-xs font-bold text-white bg-green-600 px-2 py-1 rounded inline-block mb-2"
-              >
-                Tersedia
-              </div>
-              <h3 class="font-bold text-lg mb-2">Lahan Tomat</h3>
-              <div class="space-y-2 text-sm text-slate-600 mb-4">
-                <div class="flex items-center gap-2">
-                  <i class="fas fa-map-marker-alt w-4"></i> Lembang, Jawa Barat
-                </div>
-                <div class="flex items-center gap-2">
-                  <i class="fas fa-expand w-4"></i> 3 Hektar
-                </div>
-                <div class="flex items-center gap-2">
-                  <i class="fas fa-users w-4"></i> Butuh 8 Pekerja
-                </div>
-              </div>
-              <a
-              href="{{ auth()->check() ? route('dashboard') : route('login') }}"
-              class="block w-full text-center bg-[#eaf4eb] text-[#288140] hover:bg-[#288140] hover:text-white font-semibold py-2 rounded-lg transition-colors border border-[#288140]"
-            >
-              Lihat Detail
-            </a>
-            </div>
-          </div>
-
-          <!-- Card 4 -->
-          <div
-            class="bg-white rounded-xl border border-slate-200 overflow-hidden hover:shadow-lg transition-shadow"
-          >
-            <img
-              src="https://images.unsplash.com/photo-1599940824399-b87987ceb72a?w=500&auto=format&fit=crop"
-              class="w-full h-40 object-cover"
-              alt="Foto lahan pertanian" loading="lazy"
-            />
-            <div class="p-5">
-              <div
-                class="text-xs font-bold text-white bg-red-500 px-2 py-1 rounded inline-block mb-2"
-              >
-                Penuh
-              </div>
-              <h3 class="font-bold text-lg mb-2">Lahan Bawang Merah</h3>
-              <div class="space-y-2 text-sm text-slate-600 mb-4">
-                <div class="flex items-center gap-2">
-                  <i class="fas fa-map-marker-alt w-4"></i> Brebes, Jawa Tengah
-                </div>
-                <div class="flex items-center gap-2">
-                  <i class="fas fa-expand w-4"></i> 5 Hektar
-                </div>
-                <div class="flex items-center gap-2">
-                  <i class="fas fa-users w-4"></i> Terpenuhi
-                </div>
-              </div>
-              <button
-                class="w-full bg-slate-100 text-slate-400 font-semibold py-2 rounded-lg cursor-not-allowed"
-              type="button"
-                disabled
-              >
-                Lihat Detail
-              </button>
-            </div>
-          </div>
+          <p class="text-sm font-semibold text-[#288140]">
+            {{ $statistik['jumlah_lahan'] }} lahan
+          </p>
         </div>
+
+        @if ($pertanians->isEmpty())
+          <div
+            class="rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-6 py-12 text-center"
+          >
+            <i class="fas fa-seedling text-4xl text-slate-300" aria-hidden="true"></i>
+            <h3 class="mt-4 font-bold text-lg text-slate-700">Belum ada lahan terdaftar</h3>
+            <p class="mt-1 text-sm text-slate-500">
+              Lahan yang ditambahkan oleh pemilik akan muncul di bagian ini.
+            </p>
+          </div>
+        @else
+          @php
+            $gambarLahan = [
+              'https://images.unsplash.com/photo-1599940824399-b87987ceb72a?w=500&auto=format&fit=crop',
+              'https://images.unsplash.com/photo-1592982537447-6f2334208f34?w=500&auto=format&fit=crop',
+              'https://images.unsplash.com/photo-1627920769841-f8c5b61e2286?w=500&auto=format&fit=crop',
+              'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=500&auto=format&fit=crop',
+            ];
+          @endphp
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            @foreach ($pertanians as $pertanian)
+              <div
+                class="bg-white rounded-xl border border-slate-200 overflow-hidden hover:shadow-lg transition-shadow"
+              >
+                <img
+                  src="{{ $gambarLahan[$loop->index % count($gambarLahan)] }}"
+                  class="w-full h-40 object-cover"
+                  alt="Ilustrasi lahan pertanian" loading="lazy"
+                />
+                <div class="p-5">
+                  <div
+                    class="text-xs font-bold text-white bg-green-600 px-2 py-1 rounded inline-block mb-2"
+                  >
+                    Terdaftar
+                  </div>
+                  <h3 class="font-bold text-lg mb-2">{{ $pertanian->nama_pertanian }}</h3>
+                  <div class="space-y-2 text-sm text-slate-600 mb-4">
+                    <div class="flex items-center gap-2">
+                      <i class="fas fa-map-marker-alt w-4"></i>
+                      {{ $pertanian->lokasi ?: 'Lokasi belum diisi' }}
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <i class="fas fa-expand w-4"></i> {{ $pertanian->luasLahanTerformat() }}
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <i class="fas fa-users w-4"></i>
+                      @if ($pertanian->anggota_terdaftar_count > 0)
+                        {{ $pertanian->anggota_terdaftar_count }} anggota bergabung
+                      @else
+                        Belum ada anggota bergabung
+                      @endif
+                    </div>
+                  </div>
+                  @if (filled($pertanian->deskripsi))
+                    <p class="mb-4 text-sm text-slate-500">
+                      {{ \Illuminate\Support\Str::limit($pertanian->deskripsi, 90) }}
+                    </p>
+                  @endif
+                  <a
+                    href="{{ auth()->check() ? route('dashboard') : route('login') }}"
+                    class="block w-full text-center bg-[#eaf4eb] text-[#288140] hover:bg-[#288140] hover:text-white font-semibold py-2 rounded-lg transition-colors border border-[#288140]"
+                  >
+                    Lihat Detail
+                  </a>
+                </div>
+              </div>
+            @endforeach
+          </div>
+        @endif
       </div>
     </section>
 
@@ -571,93 +530,62 @@
       </div>
     </section>
 
-    <!-- Testimonials -->
+    <!-- Peran Pengguna -->
     <section class="py-16 bg-slate-50">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2 class="text-2xl font-bold mb-2">
           Mendukung Kolaborasi dalam Kegiatan Budidaya
         </h2>
         <p class="text-slate-500 mb-10">
-          SIBUCARA PRO dirancang untuk mendukung pembagian peran dan pencatatan
-          kegiatan budidaya cabai rawit.
+          Setiap peran memiliki akses dan tanggung jawab yang berbeda di dalam
+          sistem.
         </p>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <!-- Testi 1 -->
+          <!-- Peran Pemilik -->
           <div
             class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100"
           >
-            <div class="flex text-yellow-400 text-sm mb-4" role="img" aria-label="Penilaian contoh">
-              <i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star"></i
-              ><i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star"></i
-              ><i class="fas fa-star" aria-hidden="true"></i>
+            <div
+              class="w-12 h-12 rounded-xl bg-green-100 text-[#288140] flex items-center justify-center text-xl mb-4"
+            >
+              <i class="fas fa-user-tie" aria-hidden="true"></i>
             </div>
-            <p class="text-slate-600 mb-6 italic">
-              "Aplikasi ini sangat membantu saya dalam mengelola pekerja dan
-              memantau kondisi lahan cabai saya meskipun saya sedang di luar
-              kota."
+            <h3 class="font-bold text-lg mb-2">Pemilik</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Mengelola lahan, memverifikasi pekerja dan mandor, serta memantau
+              budidaya, panen, dan keuangan.
             </p>
-            <div class="flex items-center gap-3">
-              <div
-                class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center text-slate-500 font-bold"
-              >
-                B
-              </div>
-              <div>
-                <div class="font-bold text-sm">Contoh Pengguna</div>
-                <div class="text-xs text-slate-500">Peran Pemilik</div>
-              </div>
-            </div>
           </div>
-          <!-- Testi 2 -->
+          <!-- Peran Mandor -->
           <div
             class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100"
           >
-            <div class="flex text-yellow-400 text-sm mb-4" role="img" aria-label="Penilaian contoh">
-              <i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star"></i
-              ><i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star"></i
-              ><i class="fas fa-star" aria-hidden="true"></i>
+            <div
+              class="w-12 h-12 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-xl mb-4"
+            >
+              <i class="fas fa-clipboard-check" aria-hidden="true"></i>
             </div>
-            <p class="text-slate-600 mb-6 italic">
-              "Sangat mudah digunakan. Fitur laporan cuacanya akurat, jadi saya
-              bisa menentukan waktu yang tepat untuk penyemprotan pupuk."
+            <h3 class="font-bold text-lg mb-2">Mandor</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Menyusun jadwal dan tugas, memverifikasi laporan pekerjaan, serta
+              memantau kondisi lahan dan cuaca.
             </p>
-            <div class="flex items-center gap-3">
-              <div
-                class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center text-slate-500 font-bold"
-              >
-                A
-              </div>
-              <div>
-                <div class="font-bold text-sm">Contoh Mandor</div>
-                <div class="text-xs text-slate-500">Peran Mandor</div>
-              </div>
-            </div>
           </div>
-          <!-- Testi 3 -->
+          <!-- Peran Pekerja -->
           <div
             class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100"
           >
-            <div class="flex text-yellow-400 text-sm mb-4" role="img" aria-label="Penilaian contoh">
-              <i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star"></i
-              ><i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star"></i
-              ><i class="fas fa-star-half-alt"></i>
+            <div
+              class="w-12 h-12 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center text-xl mb-4"
+            >
+              <i class="fas fa-seedling" aria-hidden="true"></i>
             </div>
-            <p class="text-slate-600 mb-6 italic">
-              "Mencari pekerja harian lepas sekarang jauh lebih mudah lewat
-              fitur rekrutmen pekerja di SIBUCARA PRO."
+            <h3 class="font-bold text-lg mb-2">Pekerja</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Melihat tugas, mengirim laporan pekerjaan beserta bukti, dan
+              memantau pengajuan bergabung ke lahan.
             </p>
-            <div class="flex items-center gap-3">
-              <div
-                class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center text-slate-500 font-bold"
-              >
-                S
-              </div>
-              <div>
-                <div class="font-bold text-sm">Contoh Pekerja</div>
-                <div class="text-xs text-slate-500">Peran Pekerja</div>
-              </div>
-            </div>
           </div>
         </div>
       </div>

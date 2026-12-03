@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Mandor\CuacaController as MandorCuacaController;
 use App\Http\Controllers\Mandor\DashboardController as MandorDashboardController;
 use App\Http\Controllers\Mandor\InformasiKeuanganController as MandorInformasiKeuanganController;
@@ -44,7 +45,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // Halaman utama / Landing Page
-Route::view('/', 'welcome')->name('home');
+Route::get('/', HomeController::class)->name('home');
 
 // Dashboard berdasarkan role
 Route::middleware(['auth'])->group(function () {
