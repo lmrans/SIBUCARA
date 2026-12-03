@@ -22,6 +22,12 @@ class Membership extends Model
     protected $fillable = [
         'pertanian_id',
         'user_id',
+        'no_hp',
+        'foto',
+        'riwayat_pendidikan',
+        'cv',
+        'pengalaman_kerja',
+        'alamat',
         'divalidasi_oleh',
         'status',
         'tanggal_pengajuan',
