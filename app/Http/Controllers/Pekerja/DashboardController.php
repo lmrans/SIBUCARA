@@ -7,6 +7,7 @@ use App\Models\JadwalPekerjaan;
 use App\Models\LaporanPekerjaan;
 use App\Models\Membership;
 use App\Models\Notifikasi;
+use App\Models\Pertanian;
 use App\Models\Tugas;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -18,6 +19,21 @@ class DashboardController extends Controller
         abort_unless($request->user()->isPekerja(), 403);
 
         $userId = $request->user()->id;
+
+        $sudahBergabung = Membership::query()
+            ->where('user_id', $userId)
+            ->where('status', 'disetujui')
+            ->exists();
+
+        $lahanTersedia = $sudahBergabung
+            ? collect()
+            : Pertanian::query()
+                ->whereDoesntHave('memberships', fn ($query) => $query
+                    ->where('user_id', $userId)
+                    ->whereIn('status', ['menunggu', 'disetujui']))
+                ->orderBy('nama_pertanian')
+                ->limit(3)
+                ->get(['id', 'nama_pertanian', 'lokasi', 'luas_lahan', 'satuan_luas']);
 
         $tugasQuery = Tugas::query()
             ->where('ditugaskan_ke', $userId)
@@ -56,6 +72,8 @@ class DashboardController extends Controller
                 ->first(),
             'statuses' => Membership::STATUSES,
             'jadwals' => $jadwals,
+            'sudahBergabung' => $sudahBergabung,
+            'lahanTersedia' => $lahanTersedia,
         ]);
     }
 }

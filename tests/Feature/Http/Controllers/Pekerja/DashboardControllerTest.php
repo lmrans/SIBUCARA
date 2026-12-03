@@ -26,7 +26,65 @@ class DashboardControllerTest extends TestCase
 
         $response
             ->assertOk()
-            ->assertSee('Dashboard Pekerja');
+            ->assertSee('Dashboard Pekerja')
+            ->assertSee('Anda belum terdaftar di pertanian manapun')
+            ->assertSee('Belum ada lahan yang tersedia untuk diajukan saat ini.')
+            ->assertSee('Lihat Pengajuan Saya')
+            ->assertDontSee('Jadwal Mendatang');
+    }
+
+    public function test_dashboard_menampilkan_ajakan_bergabung_ke_lahan_tersedia(): void
+    {
+        $pekerja = User::factory()->pekerja()->create();
+
+        Pertanian::factory()->create([
+            'nama_pertanian' => 'Kebun Tersedia',
+            'lokasi' => 'Majene',
+            'luas_lahan' => 2,
+            'satuan_luas' => 'hektar',
+        ]);
+
+        $response = $this->actingAs($pekerja)->get(route('pekerja.dashboard'));
+
+        $response
+            ->assertOk()
+            ->assertSee('Lahan yang bisa Anda ajukan')
+            ->assertSee('Kebun Tersedia')
+            ->assertSee('Majene')
+            ->assertSee('2,00 ha')
+            ->assertSee('Ajukan Bergabung')
+            ->assertSee(route('pekerja.pengajuan.create'), false)
+            ->assertDontSee('Jadwal Mendatang');
+    }
+
+    public function test_dashboard_menampilkan_pengajuan_menunggu_dan_tetap_menawarkan_lahan_lain(): void
+    {
+        $pekerja = User::factory()->pekerja()->create();
+        $pertanianMenunggu = Pertanian::factory()->create(['nama_pertanian' => 'Kebun Menunggu']);
+        $pertanianAlternatif = Pertanian::factory()->create(['nama_pertanian' => 'Kebun Alternatif']);
+
+        Membership::factory()->create([
+            'pertanian_id' => $pertanianMenunggu->id,
+            'user_id' => $pekerja->id,
+            'status' => 'menunggu',
+            'tanggal_pengajuan' => now()->toDateString(),
+        ]);
+
+        $response = $this->actingAs($pekerja)->get(route('pekerja.dashboard'));
+
+        $response
+            ->assertOk()
+            ->assertSee('Pengajuan Anda ke')
+            ->assertSee('Kebun Menunggu')
+            ->assertSee('sedang menunggu verifikasi pemilik.')
+            ->assertSee('Kebun Alternatif')
+            ->assertViewHas(
+                'lahanTersedia',
+                fn ($lahanTersedia): bool => $lahanTersedia->pluck('id')->all() === [$pertanianAlternatif->id]
+            )
+            ->assertSee(route('pekerja.pengajuan.index'), false)
+            ->assertSee(route('pekerja.pengajuan.create'), false)
+            ->assertDontSee('Jadwal Mendatang');
     }
 
     public function test_unauthenticated_user_is_redirected_to_login(): void

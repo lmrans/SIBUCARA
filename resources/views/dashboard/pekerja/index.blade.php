@@ -1,8 +1,8 @@
 {{--
     Dashboard Pekerja (desain SIBUCARA PRO).
     Dari controller (sudah ada): $tugasAktif, $tugasSelesai, $laporanPerluTindakLanjut,
-    $notifikasiBelumDibaca, $jadwals, $pengajuanTerbaru, $statuses.
-    Opsional: $cuaca (bentuk sama dengan halaman Cuaca).
+    $notifikasiBelumDibaca, $jadwals, $pengajuanTerbaru, $statuses,
+    $sudahBergabung, $lahanTersedia. Opsional: $cuaca (bentuk sama dengan halaman Cuaca).
 --}}
 @php
     $num = fn($v) => number_format((float) ($v ?? 0), 0, ',', '.');
@@ -18,6 +18,7 @@
         'ditolak', 'diputus' => 'bg-red-100 text-red-700',
         default => 'bg-yellow-100 text-yellow-800',
     };
+    $pengajuanMenunggu = $pengajuan?->status === 'menunggu';
     $ikonJadwal = ['fa-droplet', 'fa-seedling', 'fa-spa', 'fa-magnifying-glass', 'fa-leaf'];
 @endphp
 
@@ -30,9 +31,103 @@
             <p class="mt-1 text-sm text-slate-500">{{ __('Pantau tugas dan pekerjaan pertanian Anda') }}</p>
         </div>
 
-        <!-- Banner -->
-        <section
-            class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#2e7d32] to-[#43a047] px-5 py-6 text-white shadow-sm sm:px-7 sm:py-7">
+        @if (! $sudahBergabung)
+            <section
+                class="overflow-hidden rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 via-white to-green-50/60 shadow-sm">
+                <div class="flex flex-col gap-5 p-5 sm:p-7">
+                    <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
+                        <span
+                            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-lg text-amber-700">
+                            <i class="fa-solid fa-user-clock" aria-hidden="true"></i>
+                        </span>
+                        <div class="min-w-0">
+                            <p class="text-xs font-semibold uppercase tracking-wide text-amber-700">
+                                {{ __('Status Keanggotaan') }}</p>
+                            <h3 class="mt-1 text-xl font-bold text-slate-900 sm:text-2xl">
+                                {{ __('Anda belum terdaftar di pertanian manapun') }}</h3>
+                            <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
+                                {{ __('Data tugas, jadwal, dan laporan akan muncul setelah pengajuan Anda disetujui oleh pemilik lahan.') }}
+                            </p>
+                        </div>
+                    </div>
+
+                    @if ($pengajuanMenunggu && $pengajuan?->pertanian)
+                        <div
+                            class="flex flex-col gap-3 rounded-xl border border-blue-200 bg-blue-50/80 p-4 sm:flex-row sm:items-center sm:justify-between">
+                            <div class="flex items-start gap-3">
+                                <i class="fa-solid fa-clock mt-0.5 text-blue-600" aria-hidden="true"></i>
+                                <p class="text-sm text-blue-900">
+                                    {{ __('Pengajuan Anda ke') }}
+                                    <span class="font-semibold">{{ $pengajuan->pertanian->nama_pertanian }}</span>
+                                    {{ __('sedang menunggu verifikasi pemilik.') }}
+                                </p>
+                            </div>
+                            <a href="{{ route('pekerja.pengajuan.index') }}"
+                                class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-blue-200 bg-white px-4 py-2 text-sm font-semibold text-blue-700 transition hover:bg-blue-100">
+                                {{ __('Lihat Status Pengajuan') }}
+                            </a>
+                        </div>
+                    @endif
+
+                    <div class="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+                        <div>
+                            <h4 class="font-bold text-slate-900">{{ __('Lahan yang bisa Anda ajukan') }}</h4>
+                            <p class="mt-0.5 text-xs text-slate-500">
+                                {{ __('Pilih lahan yang sesuai, lalu kirim pengajuan bergabung.') }}</p>
+                        </div>
+
+                        @if ($lahanTersedia->isNotEmpty())
+                            <ul class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
+                                @foreach ($lahanTersedia as $lahan)
+                                    <li
+                                        class="flex min-w-0 flex-col gap-2 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
+                                        <div class="flex items-start gap-2">
+                                            <span
+                                                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-green-100 text-sm text-[#2e7d32]">
+                                                <i class="fa-solid fa-leaf" aria-hidden="true"></i>
+                                            </span>
+                                            <div class="min-w-0">
+                                                <p class="truncate text-sm font-semibold text-slate-900">
+                                                    {{ $lahan->nama_pertanian }}</p>
+                                                <p class="mt-0.5 flex items-center gap-1 text-xs text-slate-500">
+                                                    <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                                                    <span class="truncate">{{ $lahan->lokasi ?: __('Lokasi belum diisi') }}</span>
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <p class="flex items-center gap-1 text-xs font-medium text-slate-600">
+                                            <i class="fa-solid fa-expand" aria-hidden="true"></i>
+                                            {{ $lahan->luasLahanTerformat() }}
+                                        </p>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @else
+                            <div
+                                class="mt-4 flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-6 text-center">
+                                <i class="fa-solid fa-seedling text-xl text-slate-300" aria-hidden="true"></i>
+                                <p class="text-sm text-slate-500">
+                                    {{ __('Belum ada lahan yang tersedia untuk diajukan saat ini.') }}</p>
+                            </div>
+                        @endif
+
+                        <div
+                            class="mt-4 flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
+                            <p class="text-xs text-slate-500">
+                                {{ __('Setiap pengajuan akan diverifikasi oleh pemilik lahan.') }}</p>
+                            <a href="{{ $lahanTersedia->isNotEmpty() ? route('pekerja.pengajuan.create') : route('pekerja.pengajuan.index') }}"
+                                class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2e7d32] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1b5e20]">
+                                <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
+                                {{ $lahanTersedia->isNotEmpty() ? __('Ajukan Bergabung') : __('Lihat Pengajuan Saya') }}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        @else
+            <!-- Banner -->
+            <section
+                class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#2e7d32] to-[#43a047] px-5 py-6 text-white shadow-sm sm:px-7 sm:py-7">
             <i class="fa-solid fa-seedling pointer-events-none absolute -right-2 -top-4 text-[7rem] text-white/10"
                 aria-hidden="true"></i>
             <div class="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -138,5 +233,6 @@
                 @endisset
             </div>
         </div>
+        @endif
     </div>
 </x-app-layout>
