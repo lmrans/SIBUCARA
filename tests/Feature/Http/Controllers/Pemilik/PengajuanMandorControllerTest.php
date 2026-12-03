@@ -57,6 +57,32 @@ class PengajuanMandorControllerTest extends TestCase
                 && $pengajuans->first()->id === $pengajuan->id);
     }
 
+    public function test_shows_applicant_details_on_the_review_page(): void
+    {
+        $pemilik = User::factory()->pemilik()->create();
+        $pertanian = Pertanian::factory()->create(['pemilik_id' => $pemilik->id]);
+        $mandor = User::factory()->mandor()->create(['name' => 'Calon Mandor Lengkap']);
+        $pengajuan = Membership::factory()->create([
+            'pertanian_id' => $pertanian->id,
+            'user_id' => $mandor->id,
+            'status' => 'menunggu',
+            'no_hp' => '081234567890',
+            'riwayat_pendidikan' => 'SMA Negeri 1 Mamuju',
+            'pengalaman_kerja' => 'Mengelola kebun kakao.',
+            'alamat' => 'Jl. Poros Mamuju No. 10',
+        ]);
+
+        $response = $this->actingAs($pemilik)->get(route('pemilik.pengajuan-mandor.show', $pengajuan));
+
+        $response
+            ->assertOk()
+            ->assertSee('Calon Mandor Lengkap')
+            ->assertSee('081234567890')
+            ->assertSee('SMA Negeri 1 Mamuju')
+            ->assertSee('Mengelola kebun kakao.')
+            ->assertSee('Jl. Poros Mamuju No. 10');
+    }
+
     public function test_redirects_guests_to_login(): void
     {
         $response = $this->get(route('pemilik.pengajuan-mandor.index'));

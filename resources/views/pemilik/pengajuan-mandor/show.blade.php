@@ -9,6 +9,11 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="bg-white overflow-hidden shadow-sm rounded-2xl ring-1 ring-slate-100">
                 <div class="p-4 sm:p-6 text-gray-900 flex flex-col gap-6">
+                    @php
+                        $fotoUrl = $pengajuan->foto ? \Illuminate\Support\Facades\Storage::disk('public')->url($pengajuan->foto) : null;
+                        $cvUrl = $pengajuan->cv ? \Illuminate\Support\Facades\Storage::disk('public')->url($pengajuan->cv) : null;
+                    @endphp
+
                     <dl class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                         <div>
                             <dt class="text-sm font-medium text-gray-500">{{ __('Nama Calon Mandor') }}</dt>
@@ -19,8 +24,48 @@
                             <dd class="mt-1 text-sm text-gray-900">{{ $pengajuan->user?->email ?? '-' }}</dd>
                         </div>
                         <div>
+                            <dt class="text-sm font-medium text-gray-500">{{ __('No. HP / WhatsApp') }}</dt>
+                            <dd class="mt-1 text-sm text-gray-900">{{ $pengajuan->no_hp ?: '-' }}</dd>
+                        </div>
+                        <div>
                             <dt class="text-sm font-medium text-gray-500">{{ __('Pertanian') }}</dt>
                             <dd class="mt-1 text-sm text-gray-900">{{ $pengajuan->pertanian?->nama_pertanian ?? '-' }}</dd>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <dt class="text-sm font-medium text-gray-500">{{ __('Alamat Domisili') }}</dt>
+                            <dd class="mt-1 whitespace-pre-line text-sm text-gray-900">{{ $pengajuan->alamat ?: '-' }}</dd>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <dt class="text-sm font-medium text-gray-500">{{ __('Riwayat Pendidikan') }}</dt>
+                            <dd class="mt-1 whitespace-pre-line text-sm text-gray-900">{{ $pengajuan->riwayat_pendidikan ?: '-' }}</dd>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <dt class="text-sm font-medium text-gray-500">{{ __('Pengalaman Kerja') }}</dt>
+                            <dd class="mt-1 whitespace-pre-line text-sm text-gray-900">{{ $pengajuan->pengalaman_kerja ?: '-' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm font-medium text-gray-500">{{ __('Pas Foto') }}</dt>
+                            <dd class="mt-1 text-sm text-gray-900">
+                                @if ($fotoUrl)
+                                    <a href="{{ $fotoUrl }}" target="_blank" rel="noopener noreferrer">
+                                        <img src="{{ $fotoUrl }}" alt="{{ __('Pas foto').' '.($pengajuan->user?->name ?? '') }}" class="h-24 w-24 rounded-xl object-cover ring-1 ring-slate-200">
+                                    </a>
+                                @else
+                                    -
+                                @endif
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm font-medium text-gray-500">{{ __('CV') }}</dt>
+                            <dd class="mt-1 text-sm text-gray-900">
+                                @if ($cvUrl)
+                                    <a href="{{ $cvUrl }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 font-semibold text-green-700 hover:text-green-800">
+                                        <i class="fa-solid fa-file-lines"></i> {{ __('Lihat CV') }}
+                                    </a>
+                                @else
+                                    -
+                                @endif
+                            </dd>
                         </div>
                         <div>
                             <dt class="text-sm font-medium text-gray-500">{{ __('Tanggal Pengajuan') }}</dt>

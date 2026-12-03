@@ -6,12 +6,29 @@ use App\Http\Controllers\Controller;
 use App\Models\Membership;
 use App\Models\Pertanian;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 class PengajuanController extends Controller
 {
+    /**
+     * Pertanian yang masih bisa diajukan oleh mandor.
+     *
+     * @return Collection<int, Pertanian>
+     */
+    private function pertanianTersedia(Request $request): Collection
+    {
+        return Pertanian::query()
+            ->whereDoesntHave('memberships', fn ($query) => $query
+                ->where('user_id', $request->user()->id)
+                ->whereIn('status', ['menunggu', 'disetujui']))
+            ->with('pemilik:id,name')
+            ->orderBy('nama_pertanian')
+            ->get(['id', 'pemilik_id', 'nama_pertanian', 'lokasi', 'luas_lahan', 'deskripsi']);
+    }
+
     public function index(Request $request): View
     {
         abort_unless($request->user()->isMandor(), 403);
@@ -25,6 +42,7 @@ class PengajuanController extends Controller
         return view('mandor.pengajuan.index', [
             'pengajuans' => $pengajuans,
             'statuses' => Membership::STATUSES,
+            'pertanianTersedia' => $this->pertanianTersedia($request),
         ]);
     }
 
@@ -32,14 +50,9 @@ class PengajuanController extends Controller
     {
         abort_unless($request->user()->isMandor(), 403);
 
-        $pertanians = Pertanian::query()
-            ->whereDoesntHave('memberships', fn ($q) => $q
-                ->where('user_id', $request->user()->id)
-                ->whereIn('status', ['menunggu', 'disetujui']))
-            ->orderBy('nama_pertanian')
-            ->get(['id', 'nama_pertanian', 'lokasi']);
-
-        return view('mandor.pengajuan.create', ['pertanians' => $pertanians]);
+        return view('mandor.pengajuan.create', [
+            'pertanians' => $this->pertanianTersedia($request),
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -48,6 +61,12 @@ class PengajuanController extends Controller
 
         $validated = $request->validate([
             'pertanian_id' => ['required', Rule::exists('pertanians', 'id')],
+            'no_hp' => ['required', 'string', 'max:20'],
+            'foto' => ['nullable', 'file', 'mimes:jpg,jpeg,png', 'extensions:jpg,jpeg,png', 'max:2048'],
+            'riwayat_pendidikan' => ['required', 'string', 'max:2000'],
+            'cv' => ['nullable', 'file', 'mimes:pdf,doc,docx', 'extensions:pdf,doc,docx', 'max:4096'],
+            'pengalaman_kerja' => ['nullable', 'string', 'max:2000'],
+            'alamat' => ['required', 'string', 'max:1000'],
         ]);
 
         $sudahMengajukan = Membership::query()
@@ -61,6 +80,12 @@ class PengajuanController extends Controller
         Membership::create([
             'pertanian_id' => $validated['pertanian_id'],
             'user_id' => $request->user()->id,
+            'no_hp' => $validated['no_hp'],
+            'foto' => $request->file('foto')?->store('pengajuan-mandor/foto', 'public'),
+            'riwayat_pendidikan' => $validated['riwayat_pendidikan'],
+            'cv' => $request->file('cv')?->store('pengajuan-mandor/cv', 'public'),
+            'pengalaman_kerja' => $validated['pengalaman_kerja'] ?? null,
+            'alamat' => $validated['alamat'],
             'status' => 'menunggu',
             'tanggal_pengajuan' => now(),
         ]);

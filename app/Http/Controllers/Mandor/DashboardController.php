@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Mandor;
 
 use App\Http\Controllers\Controller;
 use App\Models\KegiatanBudidaya;
+use App\Models\Membership;
 use App\Models\Panen;
 use App\Models\Penjualan;
 use App\Models\Stok;
@@ -30,6 +31,17 @@ class DashboardController extends Controller
         abort_unless($request->user()->isMandor(), 403);
 
         $pertanianIds = $this->pertanianIds($request);
+
+        if ($pertanianIds->isEmpty()) {
+            return view('dashboard.mandor.belum-bergabung', [
+                'pengajuanTerbaru' => $request->user()->keanggotaan()
+                    ->with('pertanian:id,nama_pertanian,lokasi')
+                    ->latest('tanggal_pengajuan')
+                    ->latest('id')
+                    ->first(),
+                'statuses' => Membership::STATUSES,
+            ]);
+        }
 
         $ringkasan = [
             'kegiatan' => KegiatanBudidaya::query()
