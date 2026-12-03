@@ -4,51 +4,25 @@ namespace App\Http\Controllers\Pemilik;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use Closure;
 use Illuminate\Contracts\View\View;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class PenggunaController extends Controller
 {
     /**
-     * Peran yang dapat diberikan Pemilik kepada anggota pertaniannya.
-     *
-     * @return array<int, string>
+     * Batasi data keanggotaan yang dimuat ke pertanian milik Pemilik.
      */
-    private function peranYangDapatDiberikan(): array
+    private function muatKeanggotaanAktif(User $pemilik): Closure
     {
-        return ['mandor', 'pekerja'];
-    }
-
-    private function bukanAkunSendiri(User $pemilik, User $pengguna): bool
-    {
-        return $pengguna->id !== $pemilik->id;
+        return fn ($query) => $query
+            ->where('status', 'disetujui')
+            ->whereHas('pertanian', fn ($q) => $q->where('pemilik_id', $pemilik->id))
+            ->with('pertanian:id,nama_pertanian');
     }
 
     /**
-     * Aturan validasi bersama untuk pembaruan data pengguna.
-     *
-     * @return array<string, array<int, mixed>>
-     */
-    private function validationRules(User $pengguna, bool $bolehUbahRole): array
-    {
-        $aturan = [
-            'name' => ['required', 'string', 'max:50'],
-            'username' => ['required', 'string', 'max:100', Rule::unique('users', 'username')->ignore($pengguna->id)],
-            'email' => ['required', 'email', 'max:100', Rule::unique('users', 'email')->ignore($pengguna->id)],
-            'phone' => ['nullable', 'string', 'max:20'],
-        ];
-
-        if ($bolehUbahRole) {
-            $aturan['role'] = ['required', Rule::in($this->peranYangDapatDiberikan())];
-        }
-
-        return $aturan;
-    }
-
-    /**
-     * Batasi pengguna yang dikelola Pemilik ke akun sendiri dan anggota pertaniannya.
+     * Batasi pengguna yang dapat dilihat Pemilik ke akun sendiri dan anggota pertaniannya.
      */
     private function canManage(User $pemilik, User $pengguna): bool
     {
@@ -72,6 +46,7 @@ class PenggunaController extends Controller
                             ->whereHas('pertanian', fn ($p) => $p->where('pemilik_id', $pemilik->id));
                     });
             })
+            ->with(['keanggotaan' => $this->muatKeanggotaanAktif($pemilik)])
             ->orderBy('name')
             ->paginate(10);
 
@@ -84,49 +59,8 @@ class PenggunaController extends Controller
         abort_unless($pemilik->isPemilik(), 403);
         abort_unless($this->canManage($pemilik, $pengguna), 404);
 
+        $pengguna->load(['keanggotaan' => $this->muatKeanggotaanAktif($pemilik)]);
+
         return view('pemilik.pengguna.show', ['user' => $pengguna]);
-    }
-
-    public function edit(Request $request, User $pengguna): View
-    {
-        $pemilik = $request->user();
-        abort_unless($pemilik->isPemilik(), 403);
-        abort_unless($this->canManage($pemilik, $pengguna), 404);
-
-        $bolehUbahRole = $this->bukanAkunSendiri($pemilik, $pengguna);
-
-        return view('pemilik.pengguna.edit', [
-            'user' => $pengguna,
-            'bolehUbahRole' => $bolehUbahRole,
-            'roles' => $bolehUbahRole
-                ? array_intersect_key(User::ROLES, array_flip($this->peranYangDapatDiberikan()))
-                : [],
-        ]);
-    }
-
-    public function update(Request $request, User $pengguna): RedirectResponse
-    {
-        $pemilik = $request->user();
-        abort_unless($pemilik->isPemilik(), 403);
-        abort_unless($this->canManage($pemilik, $pengguna), 404);
-
-        $bolehUbahRole = $this->bukanAkunSendiri($pemilik, $pengguna);
-        $pengguna->update($request->validate($this->validationRules($pengguna, $bolehUbahRole)));
-
-        return redirect()->route('pemilik.pengguna.index')
-            ->with('success', 'Data pengguna berhasil diperbarui.');
-    }
-
-    public function destroy(Request $request, User $pengguna): RedirectResponse
-    {
-        $pemilik = $request->user();
-        abort_unless($pemilik->isPemilik(), 403);
-        abort_unless($this->canManage($pemilik, $pengguna), 404);
-        abort_unless($this->bukanAkunSendiri($pemilik, $pengguna), 403);
-
-        $pengguna->delete();
-
-        return redirect()->route('pemilik.pengguna.index')
-            ->with('success', 'Data pengguna berhasil dihapus.');
     }
 }

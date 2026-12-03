@@ -14,6 +14,11 @@
             'icon' => 'fa-circle-xmark',
             'icon-box' => 'bg-rose-50 text-rose-600',
         ],
+        'diputus' => [
+            'badge' => 'bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-200',
+            'icon' => 'fa-user-slash',
+            'icon-box' => 'bg-rose-50 text-rose-600',
+        ],
         'disetujui' => [
             'badge' => 'bg-green-50 text-[#2e7d32] ring-1 ring-inset ring-green-200',
             'icon' => 'fa-circle-check',
@@ -28,6 +33,7 @@
     $statusMessage = match ($status) {
         'menunggu' => __('Pengajuan Anda sedang menunggu persetujuan pemilik pertanian.'),
         'ditolak' => __('Pengajuan Anda belum disetujui. Anda dapat mengajukan ke pertanian lain.'),
+        'diputus' => __('Kontrak Anda dengan pertanian ini telah diputus. Akun Anda tetap aktif dan Anda dapat mengajukan ke pertanian lain.'),
         default => __('Pantau status pengajuan Anda untuk melihat perkembangannya.'),
     };
 @endphp
@@ -145,6 +151,10 @@
                         @elseif ($status === 'ditolak')
                             <div class="mt-5 rounded-xl bg-rose-50 p-3 text-xs leading-5 text-rose-700">
                                 {{ __('Silakan pilih pertanian lain dan ajukan kembali saat Anda siap.') }}
+                            </div>
+                        @elseif ($status === 'diputus')
+                            <div class="mt-5 rounded-xl bg-rose-50 p-3 text-xs leading-5 text-rose-700">
+                                {{ __('Silakan pilih pertanian lain dan ajukan kembali kapan saja tanpa membuat akun baru.') }}
                             </div>
                         @endif
                     @else

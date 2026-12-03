@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Mandor;
 
+use App\Http\Controllers\Concerns\AmbilPrakiraanCuaca;
 use App\Http\Controllers\Controller;
 use App\Models\KegiatanBudidaya;
 use App\Models\Membership;
 use App\Models\Panen;
 use App\Models\Penjualan;
+use App\Models\Pertanian;
 use App\Models\Stok;
 use App\Models\TransaksiKeuangan;
 use App\Models\Tugas;
@@ -16,6 +18,8 @@ use Illuminate\Support\Collection;
 
 class DashboardController extends Controller
 {
+    use AmbilPrakiraanCuaca;
+
     /**
      * @return Collection<int, int>
      */
@@ -69,6 +73,23 @@ class DashboardController extends Controller
                 ->sum('jumlah'),
         ];
 
-        return view('dashboard.mandor.index', ['ringkasan' => $ringkasan]);
+        $pertanianCuaca = Pertanian::query()
+            ->whereIn('id', $pertanianIds)
+            ->whereNotNull('lokasi')
+            ->orderBy('nama_pertanian')
+            ->first();
+
+        $cuaca = $pertanianCuaca
+            ? $this->ambilPrakiraanCuaca($pertanianCuaca)
+            : [
+                'status' => 'error',
+                'pesan' => 'Belum ada pertanian dengan lokasi yang dapat digunakan.',
+                'prakiraan' => [],
+            ];
+
+        return view('dashboard.mandor.index', [
+            'ringkasan' => $ringkasan,
+            'cuaca' => $cuaca,
+        ]);
     }
 }

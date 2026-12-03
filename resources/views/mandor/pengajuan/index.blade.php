@@ -148,7 +148,7 @@
                                 <dl class="mt-4 grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-3 text-sm">
                                     <div>
                                         <dt class="text-xs text-gray-400">{{ __('Luas Lahan') }}</dt>
-                                        <dd class="mt-0.5 font-medium text-gray-700">{{ number_format((float) $pertanian->luas_lahan, 2, ',', '.') }} ha</dd>
+                                        <dd class="mt-0.5 font-medium text-gray-700">{{ $pertanian->luasLahanTerformat() }}</dd>
                                     </div>
                                     <div>
                                         <dt class="text-xs text-gray-400">{{ __('Pemilik') }}</dt>

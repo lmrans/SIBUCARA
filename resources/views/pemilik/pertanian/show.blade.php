@@ -20,7 +20,10 @@
                         </div>
                         <div>
                             <dt class="text-sm font-medium text-gray-500">{{ __('Luas Lahan') }}</dt>
-                            <dd class="mt-1 text-sm text-gray-900">{{ $pertanian->luas_lahan }}</dd>
+                            <dd class="mt-1 text-sm text-gray-900">{{ $pertanian->luasLahanTerformat() }}</dd>
+                            <dd class="mt-1 text-xs text-gray-500">
+                                {{ __('Setara') }} {{ implode(' · ', $pertanian->padananLuasLahan()) }}
+                            </dd>
                         </div>
                         <div class="sm:col-span-2">
                             <dt class="text-sm font-medium text-gray-500">{{ __('Deskripsi') }}</dt>

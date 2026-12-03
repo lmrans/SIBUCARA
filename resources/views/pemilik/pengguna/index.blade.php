@@ -17,11 +17,13 @@
                                     <th scope="col" class="px-4 sm:px-6 py-3.5 text-left text-sm font-semibold text-slate-800 whitespace-nowrap">{{ __('Username') }}</th>
                                     <th scope="col" class="px-4 sm:px-6 py-3.5 text-left text-sm font-semibold text-slate-800 whitespace-nowrap">{{ __('Email') }}</th>
                                     <th scope="col" class="px-4 sm:px-6 py-3.5 text-left text-sm font-semibold text-slate-800 whitespace-nowrap">{{ __('Peran') }}</th>
+                                    <th scope="col" class="px-4 sm:px-6 py-3.5 text-left text-sm font-semibold text-slate-800 whitespace-nowrap">{{ __('Pertanian') }}</th>
                                     <th scope="col" class="px-4 sm:px-6 py-3.5 text-left text-sm font-semibold text-slate-800 whitespace-nowrap">{{ __('Aksi') }}</th>
                                 </tr>
                             </thead>
                             <tbody class="bg-white divide-y divide-slate-100">
                                 @forelse ($penggunas as $pengguna)
+                                    @php($keanggotaan = $pengguna->keanggotaan->first())
                                     <tr>
                                         <td class="px-4 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                                             <a href="{{ route('pemilik.pengguna.show', $pengguna) }}" class="text-green-700 hover:text-green-900">{{ $pengguna->name }}</a>
@@ -31,25 +33,27 @@
                                         <td class="px-4 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-sm text-gray-500">
                                             {{ \App\Models\User::ROLES[$pengguna->role] ?? $pengguna->role }}
                                         </td>
+                                        <td class="px-4 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-sm text-gray-500">{{ $keanggotaan?->pertanian?->nama_pertanian ?? '-' }}</td>
                                         <td class="px-4 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-sm font-medium">
                                             <div class="flex items-center gap-3">
                                                 <a href="{{ route('pemilik.pengguna.show', $pengguna) }}" class="text-green-700 hover:text-green-900">{{ __('Detail') }}</a>
-                                                <a href="{{ route('pemilik.pengguna.edit', $pengguna) }}" class="text-green-700 hover:text-green-900">{{ __('Edit') }}</a>
-                                                @if ($pengguna->id !== auth()->id())
-                                                    <form method="POST" action="{{ route('pemilik.pengguna.destroy', $pengguna) }}" onsubmit="return confirm('{{ __('Yakin ingin menghapus pengguna ini?') }}');">
+                                                @if ($keanggotaan)
+                                                    <form method="POST" action="{{ route('pemilik.keanggotaan.destroy', $keanggotaan) }}" onsubmit="return confirm('{{ __('Yakin ingin memutus kontrak pengguna ini? Akun pengguna tetap aktif dan dapat mendaftar ke pertanian lain.') }}');">
                                                         @csrf
                                                         @method('DELETE')
-                                                        <button type="submit" class="text-red-600 hover:text-red-900">{{ __('Hapus') }}</button>
+                                                        <button type="submit" class="text-red-600 hover:text-red-900">{{ __('Putus Kontrak') }}</button>
                                                     </form>
-                                                @else
+                                                @elseif ($pengguna->id === auth()->id())
                                                     <span class="text-xs text-gray-400">{{ __('Akun sendiri') }}</span>
+                                                @else
+                                                    <span class="text-xs text-gray-400">{{ __('Tidak ada kontrak aktif') }}</span>
                                                 @endif
                                             </div>
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="5" class="px-4 sm:px-6 py-3 sm:py-4 text-center text-sm text-gray-500">
+                                        <td colspan="6" class="px-4 sm:px-6 py-3 sm:py-4 text-center text-sm text-gray-500">
                                             {{ __('Belum ada pengguna yang dikelola.') }}
                                         </td>
                                     </tr>

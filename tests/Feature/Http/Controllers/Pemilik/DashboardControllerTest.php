@@ -12,6 +12,9 @@ use App\Models\TransaksiKeuangan;
 use App\Models\Tugas;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -43,6 +46,9 @@ class DashboardControllerTest extends TestCase
 
     public function test_renders_a_summary_scoped_to_the_owned_farms(): void
     {
+        config()->set('services.openweathermap.key', null);
+        Http::preventStrayRequests();
+
         $pemilik = User::factory()->pemilik()->create();
         $pertanian = Pertanian::factory()->create(['pemilik_id' => $pemilik->id]);
         Membership::factory()->create([
@@ -94,6 +100,42 @@ class DashboardControllerTest extends TestCase
                 && $ringkasan['total_stok'] === 1
                 && $ringkasan['notifikasi_belum_dibaca'] === 1
                 && $ringkasan['saldo'] == 150);
+    }
+
+    public function test_displays_the_weather_forecast_for_the_owned_farm(): void
+    {
+        Cache::flush();
+        config()->set('services.openweathermap.key', 'test-key');
+        Http::preventStrayRequests();
+        Http::fake([
+            'api.openweathermap.org/data/2.5/forecast*' => Http::response([
+                'list' => [
+                    [
+                        'dt_txt' => '2026-12-03 12:00:00',
+                        'main' => ['temp' => 27.5, 'humidity' => 78],
+                        'rain' => ['3h' => 2.4],
+                    ],
+                ],
+            ]),
+        ]);
+
+        $pemilik = User::factory()->pemilik()->create();
+        Pertanian::factory()->create([
+            'pemilik_id' => $pemilik->id,
+            'nama_pertanian' => 'Kebun Pertama',
+            'lokasi' => 'Bandung',
+        ]);
+
+        $response = $this->actingAs($pemilik)->get(route('pemilik.dashboard'));
+
+        $response
+            ->assertOk()
+            ->assertSee('28°C')
+            ->assertSee('78%')
+            ->assertSee('2.4 mm')
+            ->assertViewHas('cuaca', fn (array $cuaca): bool => $cuaca['status'] === 'ok'
+                && $cuaca['lokasi'] === 'Bandung');
+        Http::assertSent(fn (Request $request): bool => $request->url() === 'https://api.openweathermap.org/data/2.5/forecast?q=Bandung&appid=test-key&units=metric');
     }
 
     public function test_redirects_guests_to_login(): void

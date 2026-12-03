@@ -27,6 +27,7 @@ use App\Http\Controllers\Pemilik\CuacaController;
 use App\Http\Controllers\Pemilik\DashboardController as PemilikDashboardController;
 use App\Http\Controllers\Pemilik\InformasiKeuanganController;
 use App\Http\Controllers\Pemilik\JadwalController;
+use App\Http\Controllers\Pemilik\KeanggotaanController;
 use App\Http\Controllers\Pemilik\KeuanganController;
 use App\Http\Controllers\Pemilik\LaporanController;
 use App\Http\Controllers\Pemilik\LaporanPertanianController;
@@ -70,7 +71,10 @@ Route::middleware(['auth'])->group(function () {
                 ->name('dashboard');
 
             Route::resource('pengguna', PenggunaController::class)
-                ->only(['index', 'show', 'edit', 'update', 'destroy']);
+                ->only(['index', 'show']);
+
+            Route::delete('/keanggotaan/{keanggotaan}', [KeanggotaanController::class, 'destroy'])
+                ->name('keanggotaan.destroy');
 
             Route::resource('pertanian', PertanianController::class);
 

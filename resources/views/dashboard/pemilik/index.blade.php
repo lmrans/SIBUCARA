@@ -2,7 +2,7 @@
     Dashboard Pemilik (desain SIBUCARA PRO).
     Wajib dari controller : $ringkasan (sudah ada).
     Opsional (tampil otomatis jika dikirim controller):
-      - $pertanians : koleksi Pertanian (nama_pertanian, lokasi, luas_lahan, status)
+      - $pertanians : koleksi Pertanian (nama_pertanian, lokasi, luas_lahan, satuan_luas, status)
       - $cuaca      : array cuaca (bentuk sama dengan halaman Cuaca)
       - $ringkasan['pemasukan'], $ringkasan['pengeluaran'] : angka keuangan
 --}}
@@ -87,7 +87,7 @@
                                     <p class="truncate text-sm font-semibold text-slate-900">{{ $pertanian->nama_pertanian }}</p>
                                     <p class="truncate text-xs text-slate-500">
                                         {{ $pertanian->lokasi ?: '-' }}
-                                        @if ($pertanian->luas_lahan) • {{ $pertanian->luas_lahan }} @endif
+                                        @if ($pertanian->luas_lahan) • {{ $pertanian->luasLahanTerformat() }} @endif
                                     </p>
                                 </div>
                                 @if (! empty($pertanian->status))

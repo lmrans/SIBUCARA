@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Pemilik;
 
+use App\Http\Controllers\Concerns\AmbilPrakiraanCuaca;
 use App\Http\Controllers\Controller;
 use App\Models\KegiatanBudidaya;
 use App\Models\Membership;
@@ -18,6 +19,8 @@ use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
+    use AmbilPrakiraanCuaca;
+
     public function index(Request $request): View
     {
         abort_unless($request->user()->isPemilik(), 403);
@@ -61,6 +64,23 @@ class DashboardController extends Controller
             'saldo' => $pemasukan - $pengeluaran,
         ];
 
-        return view('dashboard.pemilik.index', ['ringkasan' => $ringkasan]);
+        $pertanianCuaca = Pertanian::query()
+            ->whereIn('id', $pertanianIds)
+            ->whereNotNull('lokasi')
+            ->orderBy('nama_pertanian')
+            ->first();
+
+        $cuaca = $pertanianCuaca
+            ? $this->ambilPrakiraanCuaca($pertanianCuaca)
+            : [
+                'status' => 'error',
+                'pesan' => 'Belum ada pertanian dengan lokasi yang dapat digunakan.',
+                'prakiraan' => [],
+            ];
+
+        return view('dashboard.pemilik.index', [
+            'ringkasan' => $ringkasan,
+            'cuaca' => $cuaca,
+        ]);
     }
 }

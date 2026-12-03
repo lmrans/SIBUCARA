@@ -10,6 +10,7 @@ use App\Models\Pertanian;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class PertanianController extends Controller
 {
@@ -24,6 +25,7 @@ class PertanianController extends Controller
             'nama_pertanian' => ['required', 'string', 'max:100'],
             'lokasi' => ['required', 'string', 'max:255'],
             'luas_lahan' => ['required', 'numeric', 'min:0'],
+            'satuan_luas' => ['required', Rule::in(array_keys(Pertanian::SATUAN_LUAS))],
             'deskripsi' => ['nullable', 'string'],
         ];
     }
@@ -79,9 +81,15 @@ class PertanianController extends Controller
             ->orderBy('nama_pertanian')
             ->paginate(10);
 
+        $totalLuasMeterPersegi = Pertanian::query()
+            ->where('pemilik_id', $pemilikId)
+            ->get(['luas_lahan', 'satuan_luas'])
+            ->sum(fn (Pertanian $pertanian): float => $pertanian->luasLahanMeterPersegi());
+
         $ringkasan = [
             'total_pertanian' => Pertanian::where('pemilik_id', $pemilikId)->count(),
-            'total_luas' => Pertanian::where('pemilik_id', $pemilikId)->sum('luas_lahan'),
+            'total_luas_hektar' => $totalLuasMeterPersegi / 10000,
+            'total_luas_meter_persegi' => $totalLuasMeterPersegi,
             'lahan_aktif' => Pertanian::where('pemilik_id', $pemilikId)
                 ->whereHas('memberships', fn ($query) => $query->where('status', 'disetujui'))
                 ->count(),

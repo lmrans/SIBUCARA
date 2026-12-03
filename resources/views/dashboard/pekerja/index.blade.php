@@ -15,7 +15,7 @@
         : null;
     $badgePengajuan = match ($pengajuan?->status) {
         'disetujui' => 'bg-green-100 text-[#2e7d32]',
-        'ditolak' => 'bg-red-100 text-red-700',
+        'ditolak', 'diputus' => 'bg-red-100 text-red-700',
         default => 'bg-yellow-100 text-yellow-800',
     };
     $ikonJadwal = ['fa-droplet', 'fa-seedling', 'fa-spa', 'fa-magnifying-glass', 'fa-leaf'];

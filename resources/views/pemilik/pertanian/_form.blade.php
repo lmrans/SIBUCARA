@@ -13,8 +13,24 @@
 
     <div>
         <x-input-label for="luas_lahan" :value="__('Luas Lahan')" />
-        <x-text-input id="luas_lahan" name="luas_lahan" type="number" step="0.01" min="0" class="mt-1 block w-full" :value="old('luas_lahan', $pertanian?->luas_lahan)" required />
+        <div class="mt-1 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div class="sm:col-span-2">
+                <x-text-input id="luas_lahan" name="luas_lahan" type="number" step="0.01" min="0" class="block w-full" :value="old('luas_lahan', $pertanian?->luas_lahan)" required />
+            </div>
+            <div>
+                <label for="satuan_luas" class="sr-only">{{ __('Satuan Luas') }}</label>
+                <select id="satuan_luas" name="satuan_luas" class="block w-full rounded-xl border-slate-200 shadow-sm focus:border-green-600 focus:ring-green-600" required>
+                    @foreach (\App\Models\Pertanian::SATUAN_LUAS as $nilai => $satuan)
+                        <option value="{{ $nilai }}" @selected(old('satuan_luas', $pertanian?->satuan_luas ?? \App\Models\Pertanian::DEFAULT_SATUAN_LUAS) === $nilai)>
+                            {{ __($satuan['label']) }} ({{ $satuan['simbol'] }})
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
+        <p class="mt-1 text-xs text-gray-500">{{ __('Contoh: 1,5 hektar, 500 meter persegi, atau 12 dekameter persegi.') }}</p>
         <x-input-error :messages="$errors->get('luas_lahan')" class="mt-2" />
+        <x-input-error :messages="$errors->get('satuan_luas')" class="mt-2" />
     </div>
 
     <div>

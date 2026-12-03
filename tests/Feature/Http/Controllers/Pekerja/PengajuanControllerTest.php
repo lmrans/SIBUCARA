@@ -133,4 +133,28 @@ class PengajuanControllerTest extends TestCase
         $response->assertStatus(409);
         $this->assertDatabaseCount('memberships', 1);
     }
+
+    public function test_can_reapply_to_a_new_farm_after_the_contract_is_terminated(): void
+    {
+        $pekerja = User::factory()->pekerja()->create();
+        $pertanianLama = Pertanian::factory()->create();
+        Membership::factory()->create([
+            'pertanian_id' => $pertanianLama->id,
+            'user_id' => $pekerja->id,
+            'status' => 'diputus',
+        ]);
+        $pertanianBaru = Pertanian::factory()->create();
+
+        $response = $this->actingAs($pekerja)->post(route('pekerja.pengajuan.store'), [
+            'pertanian_id' => $pertanianBaru->id,
+        ]);
+
+        $response->assertRedirect(route('pekerja.pengajuan.index'));
+        $this->assertDatabaseHas('memberships', [
+            'user_id' => $pekerja->id,
+            'pertanian_id' => $pertanianBaru->id,
+            'status' => 'menunggu',
+        ]);
+        $this->assertModelExists($pekerja);
+    }
 }

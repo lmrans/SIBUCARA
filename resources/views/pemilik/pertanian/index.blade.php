@@ -18,7 +18,8 @@
                 </div>
                 <div class="bg-white overflow-hidden shadow-sm rounded-2xl ring-1 ring-slate-100 p-4 sm:p-6 min-w-0">
                     <p class="text-sm font-medium text-gray-500">{{ __('Total Luas Lahan') }}</p>
-                    <p class="mt-2 text-xl sm:text-2xl font-semibold text-gray-900 break-words">{{ number_format($ringkasan['total_luas'], 2, ',', '.') }}</p>
+                    <p class="mt-2 text-xl sm:text-2xl font-semibold text-gray-900 break-words">{{ number_format($ringkasan['total_luas_hektar'], 2, ',', '.') }} ha</p>
+                    <p class="mt-1 text-xs text-gray-500">{{ number_format($ringkasan['total_luas_meter_persegi'], 0, ',', '.') }} m²</p>
                 </div>
                 <div class="bg-white overflow-hidden shadow-sm rounded-2xl ring-1 ring-slate-100 p-4 sm:p-6 min-w-0">
                     <p class="text-sm font-medium text-gray-500">{{ __('Total Pekerja') }}</p>
@@ -52,7 +53,7 @@
                                             <a href="{{ route('pemilik.pertanian.show', $pertanian) }}" class="text-green-700 hover:text-green-900">{{ $pertanian->nama_pertanian }}</a>
                                         </td>
                                         <td class="px-4 sm:px-6 py-3 sm:py-4 text-sm text-gray-500">{{ $pertanian->lokasi }}</td>
-                                        <td class="px-4 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-sm text-gray-500">{{ $pertanian->luas_lahan }}</td>
+                                        <td class="px-4 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-sm text-gray-500">{{ $pertanian->luasLahanTerformat() }}</td>
                                         <td class="px-4 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-sm text-gray-500">{{ $pertanian->pekerja_count }}</td>
                                         <td class="px-4 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-sm font-medium">
                                             <div class="flex items-center gap-3">

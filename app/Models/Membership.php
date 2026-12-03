@@ -17,6 +17,7 @@ class Membership extends Model
         'menunggu' => 'Menunggu',
         'disetujui' => 'Disetujui',
         'ditolak' => 'Ditolak',
+        'diputus' => 'Diputus',
     ];
 
     protected $fillable = [

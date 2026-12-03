@@ -23,6 +23,7 @@ class PertanianFactory extends Factory
             'nama_pertanian' => fake()->words(2, true).' Farm',
             'lokasi' => fake()->address(),
             'luas_lahan' => fake()->randomFloat(2, 1, 100),
+            'satuan_luas' => Pertanian::DEFAULT_SATUAN_LUAS,
             'deskripsi' => fake()->sentence(),
         ];
     }

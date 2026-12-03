@@ -26,7 +26,7 @@ class PengajuanController extends Controller
                 ->whereIn('status', ['menunggu', 'disetujui']))
             ->with('pemilik:id,name')
             ->orderBy('nama_pertanian')
-            ->get(['id', 'pemilik_id', 'nama_pertanian', 'lokasi', 'luas_lahan', 'deskripsi']);
+            ->get(['id', 'pemilik_id', 'nama_pertanian', 'lokasi', 'luas_lahan', 'satuan_luas', 'deskripsi']);
     }
 
     public function index(Request $request): View

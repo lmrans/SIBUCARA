@@ -41,6 +41,7 @@ class PenggunaControllerTest extends TestCase
         $response
             ->assertOk()
             ->assertSee('Mandor Bersama')
+            ->assertSee($pertanian->nama_pertanian)
             ->assertDontSee('Pekerja Asing');
     }
 
@@ -79,7 +80,7 @@ class PenggunaControllerTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function test_updates_a_farm_member_and_persists_the_change(): void
+    public function test_shows_member_detail_without_account_management_actions(): void
     {
         $pemilik = User::factory()->pemilik()->create();
         $pertanian = Pertanian::factory()->create(['pemilik_id' => $pemilik->id]);
@@ -90,46 +91,64 @@ class PenggunaControllerTest extends TestCase
             'status' => 'disetujui',
         ]);
 
-        $response = $this->actingAs($pemilik)->put(route('pemilik.pengguna.update', $mandor), [
-            'name' => 'Mandor Terbaru',
-            'username' => 'mandor_terbaru',
-            'email' => 'mandor.terbaru@example.com',
-            'phone' => '081234567890',
-            'role' => 'mandor',
-        ]);
+        $response = $this->actingAs($pemilik)->get(route('pemilik.pengguna.show', $mandor));
 
-        $response->assertRedirect(route('pemilik.pengguna.index'));
-        $this->assertDatabaseHas('users', [
-            'id' => $mandor->id,
-            'name' => 'Mandor Terbaru',
-            'username' => 'mandor_terbaru',
-            'role' => 'mandor',
-        ]);
+        $response
+            ->assertOk()
+            ->assertSee($pertanian->nama_pertanian)
+            ->assertSee('Disetujui')
+            ->assertSee('Putus Kontrak')
+            ->assertDontSee('Edit')
+            ->assertDontSee('Hapus');
     }
 
-    public function test_rejects_a_duplicate_email_without_changing_the_user(): void
+    public function test_does_not_expose_edit_or_delete_actions_on_the_member_list(): void
     {
         $pemilik = User::factory()->pemilik()->create();
         $pertanian = Pertanian::factory()->create(['pemilik_id' => $pemilik->id]);
-        $mandor = User::factory()->mandor()->create();
+        $pekerja = User::factory()->pekerja()->create();
+        Membership::factory()->create([
+            'pertanian_id' => $pertanian->id,
+            'user_id' => $pekerja->id,
+            'status' => 'disetujui',
+        ]);
+
+        $response = $this->actingAs($pemilik)->get(route('pemilik.pengguna.index'));
+
+        $response
+            ->assertOk()
+            ->assertSee('Putus Kontrak')
+            ->assertDontSee('Edit')
+            ->assertDontSee('Hapus');
+    }
+
+    public function test_account_edit_and_delete_endpoints_are_not_available(): void
+    {
+        $pemilik = User::factory()->pemilik()->create();
+        $pertanian = Pertanian::factory()->create(['pemilik_id' => $pemilik->id]);
+        $mandor = User::factory()->mandor()->create(['name' => 'Mandor Tetap']);
         Membership::factory()->create([
             'pertanian_id' => $pertanian->id,
             'user_id' => $mandor->id,
             'status' => 'disetujui',
         ]);
-        $emailDuplikat = User::factory()->pekerja()->create()->email;
-        $namaAwal = $mandor->name;
 
-        $response = $this->actingAs($pemilik)->put(route('pemilik.pengguna.update', $mandor), [
-            'name' => 'Nama Baru',
-            'username' => $mandor->username,
-            'email' => $emailDuplikat,
-            'phone' => null,
-            'role' => 'mandor',
+        $this->actingAs($pemilik)
+            ->get('/pemilik/pengguna/'.$mandor->id.'/edit')
+            ->assertNotFound();
+
+        $this->actingAs($pemilik)
+            ->put('/pemilik/pengguna/'.$mandor->id, ['name' => 'Nama Diubah'])
+            ->assertMethodNotAllowed();
+
+        $this->actingAs($pemilik)
+            ->delete('/pemilik/pengguna/'.$mandor->id)
+            ->assertMethodNotAllowed();
+
+        $this->assertDatabaseHas('users', [
+            'id' => $mandor->id,
+            'name' => 'Mandor Tetap',
         ]);
-
-        $response->assertSessionHasErrors('email');
-        $this->assertSame($namaAwal, $mandor->fresh()->name);
     }
 
     public function test_returns_404_for_a_user_outside_the_owners_farms(): void
@@ -141,101 +160,11 @@ class PenggunaControllerTest extends TestCase
         Membership::factory()->create([
             'pertanian_id' => $pertanianLain->id,
             'user_id' => $pekerja->id,
+            'status' => 'disetujui',
         ]);
 
         $response = $this->actingAs($pemilik)->get(route('pemilik.pengguna.show', $pekerja));
 
         $response->assertNotFound();
-    }
-
-    public function test_allows_the_owner_to_update_their_own_profile_without_changing_the_role(): void
-    {
-        $pemilik = User::factory()->pemilik()->create([
-            'name' => 'Pemilik Awal',
-            'username' => 'pemilik_awal',
-        ]);
-
-        $response = $this->actingAs($pemilik)->put(route('pemilik.pengguna.update', $pemilik), [
-            'name' => 'Pemilik Terbaru',
-            'username' => 'pemilik_terbaru',
-            'email' => $pemilik->email,
-            'phone' => '081111111111',
-            'role' => 'mandor',
-        ]);
-
-        $response->assertRedirect(route('pemilik.pengguna.index'));
-        $this->assertDatabaseHas('users', [
-            'id' => $pemilik->id,
-            'name' => 'Pemilik Terbaru',
-            'username' => 'pemilik_terbaru',
-            'phone' => '081111111111',
-            'role' => 'pemilik',
-        ]);
-    }
-
-    public function test_hides_the_role_field_when_the_owner_edits_their_own_account(): void
-    {
-        $pemilik = User::factory()->pemilik()->create();
-
-        $response = $this->actingAs($pemilik)->get(route('pemilik.pengguna.edit', $pemilik));
-
-        $response
-            ->assertOk()
-            ->assertDontSee('name="role"', false);
-    }
-
-    public function test_prevents_the_owner_from_deleting_their_own_account(): void
-    {
-        $pemilik = User::factory()->pemilik()->create();
-
-        $response = $this->actingAs($pemilik)->delete(route('pemilik.pengguna.destroy', $pemilik));
-
-        $response->assertForbidden();
-        $this->assertDatabaseHas('users', ['id' => $pemilik->id]);
-    }
-
-    public function test_rejects_promoting_a_farm_member_to_owner(): void
-    {
-        $pemilik = User::factory()->pemilik()->create();
-        $pertanian = Pertanian::factory()->create(['pemilik_id' => $pemilik->id]);
-        $mandor = User::factory()->mandor()->create();
-        Membership::factory()->create([
-            'pertanian_id' => $pertanian->id,
-            'user_id' => $mandor->id,
-            'status' => 'disetujui',
-        ]);
-
-        $response = $this->actingAs($pemilik)->put(route('pemilik.pengguna.update', $mandor), [
-            'name' => $mandor->name,
-            'username' => $mandor->username,
-            'email' => $mandor->email,
-            'phone' => $mandor->phone,
-            'role' => 'pemilik',
-        ]);
-
-        $response->assertSessionHasErrors('role');
-        $this->assertSame('mandor', $mandor->fresh()->role);
-    }
-
-    public function test_deletes_a_farm_member_after_confirmation_prompt_is_rendered(): void
-    {
-        $pemilik = User::factory()->pemilik()->create();
-        $pertanian = Pertanian::factory()->create(['pemilik_id' => $pemilik->id]);
-        $pekerja = User::factory()->pekerja()->create(['name' => 'Pekerja Akan Dihapus']);
-        Membership::factory()->create([
-            'pertanian_id' => $pertanian->id,
-            'user_id' => $pekerja->id,
-            'status' => 'disetujui',
-        ]);
-
-        $indexResponse = $this->actingAs($pemilik)->get(route('pemilik.pengguna.index'));
-        $indexResponse
-            ->assertOk()
-            ->assertSee('return confirm', false);
-
-        $response = $this->actingAs($pemilik)->delete(route('pemilik.pengguna.destroy', $pekerja));
-
-        $response->assertRedirect(route('pemilik.pengguna.index'));
-        $this->assertDatabaseMissing('users', ['id' => $pekerja->id]);
     }
 }
