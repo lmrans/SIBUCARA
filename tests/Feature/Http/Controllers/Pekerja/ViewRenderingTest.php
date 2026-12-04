@@ -85,6 +85,17 @@ class ViewRenderingTest extends TestCase
             ->assertSee($label);
     }
 
+    public function test_schedule_index_displays_the_optional_time_range(): void
+    {
+        $data = $this->siapkanDataPekerja();
+
+        $response = $this->actingAs($data['pekerja'])->get(route('pekerja.jadwal.index'));
+
+        $response
+            ->assertOk()
+            ->assertSee('07:00 - 11:00');
+    }
+
     public function test_tidak_ada_route_cuaca_dan_informasi_terintegrasi_untuk_pekerja(): void
     {
         $routeNames = [

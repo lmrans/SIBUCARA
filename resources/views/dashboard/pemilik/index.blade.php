@@ -31,7 +31,7 @@
     $aksiCepat = collect([
         ['Tambah Lahan', 'Buat data pertanian', 'fa-plus', 'pemilik.pertanian.create'],
         ['Tambah Tanaman', 'Kelola tanaman', 'fa-seedling', 'pemilik.tanaman.create'],
-        ['Buat Jadwal', 'Atur jadwal kegiatan', 'fa-calendar-plus', 'pemilik.jadwal.create'],
+        ['Pantau Jadwal', 'Lihat jadwal dari tugas', 'fa-calendar-days', 'pemilik.jadwal.index'],
         ['Catat Panen', 'Tambahkan hasil panen', 'fa-wheat-awn', 'pemilik.panen.create'],
     ])->filter(fn ($a) => Route::has($a[3]));
 @endphp

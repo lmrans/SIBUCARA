@@ -1,11 +1,11 @@
 <?php
 
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Mandor\BudidayaController as MandorBudidayaController;
 use App\Http\Controllers\Mandor\CuacaController as MandorCuacaController;
 use App\Http\Controllers\Mandor\DashboardController as MandorDashboardController;
 use App\Http\Controllers\Mandor\InformasiKeuanganController as MandorInformasiKeuanganController;
 use App\Http\Controllers\Mandor\JadwalController as MandorJadwalController;
-use App\Http\Controllers\Mandor\KegiatanController;
 use App\Http\Controllers\Mandor\LaporanController as MandorLaporanController;
 use App\Http\Controllers\Mandor\LaporanPertanianController as MandorLaporanPertanianController;
 use App\Http\Controllers\Mandor\MonitoringController;
@@ -14,7 +14,6 @@ use App\Http\Controllers\Mandor\PanenController as MandorPanenController;
 use App\Http\Controllers\Mandor\PengajuanController;
 use App\Http\Controllers\Mandor\PenjualanController as MandorPenjualanController;
 use App\Http\Controllers\Mandor\StokController as MandorStokController;
-use App\Http\Controllers\Mandor\TanamanController as MandorTanamanController;
 use App\Http\Controllers\Mandor\TugasController as MandorTugasController;
 use App\Http\Controllers\Mandor\VerifikasiPekerjaController;
 use App\Http\Controllers\Pekerja\DashboardController as PekerjaDashboardController;
@@ -88,9 +87,10 @@ Route::middleware(['auth'])->group(function () {
                 ->except(['destroy']);
 
             Route::resource('jadwal', JadwalController::class)
-                ->only(['index', 'create', 'store', 'show', 'edit', 'update']);
+                ->only(['index', 'show']);
 
             Route::resource('tugas', TugasController::class)
+                ->parameters(['tugas' => 'tugas'])
                 ->only(['show']);
 
             Route::get('/monitoring-pekerjaan', [MonitoringPekerjaanController::class, 'index'])
@@ -140,17 +140,17 @@ Route::middleware(['auth'])->group(function () {
             Route::resource('verifikasi-pekerja', VerifikasiPekerjaController::class)
                 ->only(['index', 'show', 'update']);
 
-            // FR-11 dan FR-12: tanaman dan kegiatan budidaya
-            Route::resource('tanaman', MandorTanamanController::class);
+            Route::get('/budidaya', [MandorBudidayaController::class, 'index'])
+                ->name('budidaya.index');
+            Route::get('/budidaya/{tanaman}', [MandorBudidayaController::class, 'show'])
+                ->name('budidaya.show');
 
-            Route::resource('kegiatan', KegiatanController::class);
-
-            // FR-13 dan FR-14: tugas dan jadwal pekerjaan
+            // FR-13 dan FR-14: tugas dan kalender jadwal pekerjaan
             Route::resource('tugas', MandorTugasController::class)
                 ->parameters(['tugas' => 'tugas']);
 
             Route::resource('jadwal', MandorJadwalController::class)
-                ->only(['index', 'create', 'store', 'show', 'edit', 'update']);
+                ->only(['index', 'show']);
 
             // FR-20 dan FR-21: laporan pekerjaan dan validasinya
             Route::resource('laporan', MandorLaporanController::class)

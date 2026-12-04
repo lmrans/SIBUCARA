@@ -35,22 +35,14 @@ class ViewRenderingTest extends TestCase
             'pengajuan create' => ['mandor.pengajuan.create', null, 'Ajukan Bergabung ke Pertanian'],
             'verifikasi pekerja index' => ['mandor.verifikasi-pekerja.index', null, 'Verifikasi Pendaftaran Pekerja'],
             'verifikasi pekerja show' => ['mandor.verifikasi-pekerja.show', 'verifikasi_pekerja', 'Periksa Pengajuan Pekerja'],
-            'tanaman index' => ['mandor.tanaman.index', null, 'Data Tanaman Cabai Rawit'],
-            'tanaman create' => ['mandor.tanaman.create', null, 'Tambah Tanaman'],
-            'tanaman show' => ['mandor.tanaman.show', 'tanaman', 'Detail Tanaman'],
-            'tanaman edit' => ['mandor.tanaman.edit', 'tanaman', 'Edit Tanaman'],
-            'kegiatan index' => ['mandor.kegiatan.index', null, 'Kegiatan Budidaya'],
-            'kegiatan create' => ['mandor.kegiatan.create', null, 'Tambah Kegiatan Budidaya'],
-            'kegiatan show' => ['mandor.kegiatan.show', 'kegiatan', 'Detail Kegiatan Budidaya'],
-            'kegiatan edit' => ['mandor.kegiatan.edit', 'kegiatan', 'Edit Kegiatan Budidaya'],
+            'budidaya index' => ['mandor.budidaya.index', null, 'Budidaya'],
+            'budidaya show' => ['mandor.budidaya.show', 'tanaman', 'Detail Budidaya'],
             'tugas index' => ['mandor.tugas.index', null, 'Tugas Pekerja'],
             'tugas create' => ['mandor.tugas.create', null, 'Buat Tugas Baru'],
             'tugas show' => ['mandor.tugas.show', 'tugas', 'Detail Tugas'],
             'tugas edit' => ['mandor.tugas.edit', 'tugas', 'Edit Tugas'],
-            'jadwal index' => ['mandor.jadwal.index', null, 'Jadwal Kegiatan dan Pekerjaan'],
-            'jadwal create' => ['mandor.jadwal.create', null, 'Tambah Jadwal'],
+            'jadwal index' => ['mandor.jadwal.index', null, 'Kalender Jadwal dan Agenda Pekerjaan'],
             'jadwal show' => ['mandor.jadwal.show', 'jadwal', 'Detail Jadwal'],
-            'jadwal edit' => ['mandor.jadwal.edit', 'jadwal', 'Edit Jadwal'],
             'laporan index' => ['mandor.laporan.index', null, 'Laporan Pekerjaan'],
             'laporan show' => ['mandor.laporan.show', 'laporan', 'Detail Laporan Pekerjaan'],
             'monitoring' => ['mandor.monitoring-pekerjaan.index', null, 'Monitoring Pekerjaan'],
@@ -122,6 +114,7 @@ class ViewRenderingTest extends TestCase
 
         return array_merge(compact(
             'mandor',
+            'pertanian',
             'tanaman',
             'kegiatan',
             'tugas',
@@ -142,6 +135,10 @@ class ViewRenderingTest extends TestCase
 
         $data = $this->siapkanDataMandor();
         $parameters = $recordKey === null ? [] : [$recordKey => $data[$recordKey]];
+
+        if ($routeName === 'mandor.budidaya.show') {
+            $parameters['pertanian_id'] = $data['pertanian']->id;
+        }
 
         $response = $this->actingAs($data['mandor'])->get(route($routeName, $parameters));
 

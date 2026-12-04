@@ -105,6 +105,11 @@ class Pertanian extends Model
         return $this->hasMany(Tanaman::class, 'pertanian_id');
     }
 
+    public function lahans(): HasMany
+    {
+        return $this->hasMany(Lahan::class, 'pertanian_id');
+    }
+
     public function stoks(): HasMany
     {
         return $this->hasMany(Stok::class, 'pertanian_id');

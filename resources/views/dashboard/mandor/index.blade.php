@@ -54,8 +54,8 @@
 
         <!-- Statistik -->
         <div class="grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-4">
-            <x-dash.stat-card :label="__('Kegiatan Budidaya')" :value="$num($r['kegiatan'] ?? 0)" icon="fa-leaf"
-                :note="__('Kegiatan tercatat')" :href="$route('mandor.kegiatan.index')" />
+            <x-dash.stat-card :label="__('Budidaya')" :value="$num($r['budidaya'] ?? 0)" icon="fa-leaf"
+                :note="__('Tanaman terdaftar')" :href="$route('mandor.budidaya.index')" />
             <x-dash.stat-card :label="__('Tugas Pekerja')" :value="$num($totalTugas)" icon="fa-clipboard-check" tone="orange"
                 :note="$adaProgress ? $num(max(0, $totalTugas - $tugasSelesai)).' '.__('belum selesai') : __('Total tugas')"
                 :href="$route('mandor.tugas.index')" />

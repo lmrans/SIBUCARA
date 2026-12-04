@@ -4,12 +4,12 @@ namespace App\Http\Controllers\Mandor;
 
 use App\Http\Controllers\Concerns\AmbilPrakiraanCuaca;
 use App\Http\Controllers\Controller;
-use App\Models\KegiatanBudidaya;
 use App\Models\Membership;
 use App\Models\Panen;
 use App\Models\Penjualan;
 use App\Models\Pertanian;
 use App\Models\Stok;
+use App\Models\Tanaman;
 use App\Models\TransaksiKeuangan;
 use App\Models\Tugas;
 use Illuminate\Contracts\View\View;
@@ -48,8 +48,8 @@ class DashboardController extends Controller
         }
 
         $ringkasan = [
-            'kegiatan' => KegiatanBudidaya::query()
-                ->whereHas('tanaman', fn ($q) => $q->whereIn('pertanian_id', $pertanianIds))
+            'budidaya' => Tanaman::query()
+                ->whereIn('pertanian_id', $pertanianIds)
                 ->count(),
             'tugas' => Tugas::query()
                 ->whereHas('budidaya.tanaman', fn ($q) => $q->whereIn('pertanian_id', $pertanianIds))

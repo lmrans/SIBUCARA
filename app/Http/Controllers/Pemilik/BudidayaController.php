@@ -50,13 +50,61 @@ class BudidayaController extends Controller
     {
         abort_unless($request->user()->isPemilik(), 403);
 
+        $filters = $request->validate([
+            'pertanian_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('pertanians', 'id')->where('pemilik_id', $request->user()->id),
+            ],
+            'search' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', Rule::in(array_keys(Tanaman::STATUSES))],
+        ]);
+        $pertanianId = isset($filters['pertanian_id']) ? (int) $filters['pertanian_id'] : null;
+        $search = trim($filters['search'] ?? '');
+        $status = $filters['status'] ?? null;
+        $pertanians = Pertanian::query()
+            ->where('pemilik_id', $request->user()->id)
+            ->orderBy('nama_pertanian')
+            ->get(['id', 'nama_pertanian']);
+
+        $tanamanQuery = Tanaman::query()
+            ->whereHas('pertanian', fn ($query) => $query->where('pemilik_id', $request->user()->id))
+            ->when($pertanianId !== null, fn ($query) => $query->where('pertanian_id', $pertanianId));
+        $ringkasan = [
+            'total' => (clone $tanamanQuery)->count(),
+            'aktif' => (clone $tanamanQuery)->where('status', 'aktif')->count(),
+        ];
+        $tanamen = (clone $tanamanQuery)
+            ->when($status !== null, fn ($query) => $query->where('status', $status))
+            ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
+                ->where('nama_tanaman', 'like', '%'.$search.'%')
+                ->orWhere('jenis', 'like', '%'.$search.'%')))
+            ->with([
+                'pertanian:id,nama_pertanian,lokasi,luas_lahan,satuan_luas',
+                'lahan:id,kode_lahan',
+            ])
+            ->orderBy('nama_tanaman')
+            ->orderBy('id')
+            ->paginate(9)
+            ->withQueryString();
+
         $kegiatans = KegiatanBudidaya::query()
-            ->whereHas('tanaman.pertanian', fn ($q) => $q->where('pemilik_id', $request->user()->id))
+            ->whereHas('tanaman.pertanian', fn ($query) => $query
+                ->where('pemilik_id', $request->user()->id)
+                ->when($pertanianId !== null, fn ($query) => $query->where('id', $pertanianId)))
             ->with('tanaman.pertanian')
             ->orderByDesc('tanggal')
             ->paginate(10);
 
-        return view('pemilik.budidaya.index', ['kegiatans' => $kegiatans]);
+        return view('pemilik.budidaya.index', [
+            'kegiatans' => $kegiatans,
+            'pertanians' => $pertanians,
+            'pertanianId' => $pertanianId,
+            'search' => $search,
+            'status' => $status,
+            'ringkasan' => $ringkasan,
+            'tanamen' => $tanamen,
+        ]);
     }
 
     public function create(Request $request): View

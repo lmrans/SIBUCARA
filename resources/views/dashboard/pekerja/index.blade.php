@@ -238,9 +238,6 @@
                             @php
                                 $tanggal = $jadwal->tanggal;
                                 $isToday = $tanggal && $tanggal->isToday();
-                                $waktu =
-                                    substr((string) $jadwal->waktu_mulai, 0, 5) .
-                                    ($jadwal->waktu_selesai ? ' - ' . substr($jadwal->waktu_selesai, 0, 5) : '');
                                 $link =
                                     $jadwal->tugas && Route::has('pekerja.tugas.show')
                                         ? route('pekerja.tugas.show', $jadwal->tugas)
@@ -261,7 +258,7 @@
                                             {{ $jadwal->tugas?->judul_tugas ?? '-' }}</p>
                                     @endif
                                     <p class="truncate text-xs text-slate-500">
-                                        {{ $waktu }} •
+                                        <x-jadwal-waktu :mulai="$jadwal->waktu_mulai" :selesai="$jadwal->waktu_selesai" /> •
                                         {{ $jadwal->tugas?->budidaya?->tanaman?->nama_tanaman ?? '-' }}
                                     </p>
                                 </div>

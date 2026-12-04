@@ -9,7 +9,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="bg-white overflow-hidden shadow-sm rounded-2xl ring-1 ring-slate-100">
                 <div class="p-4 sm:p-6 text-gray-900">
-                    <form method="POST" action="{{ route('pemilik.tanaman.store') }}" class="flex flex-col gap-6">
+                    <form method="POST" action="{{ route('pemilik.tanaman.store') }}" enctype="multipart/form-data" class="flex flex-col gap-6">
                         @csrf
 
                         @include('pemilik.tanaman._form', ['tanaman' => null])

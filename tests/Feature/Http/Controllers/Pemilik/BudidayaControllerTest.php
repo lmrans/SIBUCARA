@@ -3,10 +3,12 @@
 namespace Tests\Feature\Http\Controllers\Pemilik;
 
 use App\Models\KegiatanBudidaya;
+use App\Models\Lahan;
 use App\Models\Pertanian;
 use App\Models\Tanaman;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -42,6 +44,71 @@ class BudidayaControllerTest extends TestCase
             ->assertOk()
             ->assertSee('Kegiatan Milik Sendiri')
             ->assertDontSee('Kegiatan Pemilik Lain');
+    }
+
+    public function test_displays_filtered_crop_monitoring_data_only_from_owned_farms(): void
+    {
+        Storage::fake('public');
+
+        $pemilik = User::factory()->pemilik()->create();
+        $pertanian = Pertanian::factory()->create([
+            'pemilik_id' => $pemilik->id,
+            'nama_pertanian' => 'Kebun Kakao',
+        ]);
+        $pertanianLain = Pertanian::factory()->create([
+            'pemilik_id' => $pemilik->id,
+            'nama_pertanian' => 'Kebun Sayur',
+        ]);
+        $pertanianAsing = Pertanian::factory()->create(['nama_pertanian' => 'Kebun Asing']);
+        $lahan = Lahan::create([
+            'pertanian_id' => $pertanian->id,
+            'kode_lahan' => 'C-03',
+        ]);
+        $foto = 'tanaman/kakao.jpg';
+        Storage::disk('public')->put($foto, 'foto kakao');
+
+        $tanaman = Tanaman::factory()->create([
+            'pertanian_id' => $pertanian->id,
+            'lahan_id' => $lahan->id,
+            'nama_tanaman' => 'Kakao Sulawesi',
+            'jenis' => 'Kakao',
+            'tanggal_tanam' => '2026-11-20',
+            'foto' => $foto,
+            'tahap_pertumbuhan' => 'berbuah',
+            'kondisi_tanaman' => 'Buah berkembang dengan baik.',
+        ]);
+        Tanaman::factory()->create([
+            'pertanian_id' => $pertanian->id,
+            'nama_tanaman' => 'Cabai Tidak Cocok',
+            'status' => 'nonaktif',
+        ]);
+        Tanaman::factory()->create([
+            'pertanian_id' => $pertanianLain->id,
+            'nama_tanaman' => 'Sawi Kebun Lain',
+        ]);
+        Tanaman::factory()->create([
+            'pertanian_id' => $pertanianAsing->id,
+            'nama_tanaman' => 'Kakao Milik Orang Lain',
+        ]);
+
+        $response = $this->actingAs($pemilik)->get(route('pemilik.budidaya.index', [
+            'pertanian_id' => $pertanian->id,
+            'search' => 'Kakao',
+            'status' => 'aktif',
+        ]));
+
+        $response
+            ->assertOk()
+            ->assertSee('Kakao Sulawesi')
+            ->assertSee('C-03')
+            ->assertSee('Berbuah')
+            ->assertSee('Buah berkembang dengan baik.')
+            ->assertSee(Storage::disk('public')->url($foto), false)
+            ->assertSee(route('pemilik.tanaman.show', $tanaman), false)
+            ->assertDontSee('Cabai Tidak Cocok')
+            ->assertDontSee('Sawi Kebun Lain')
+            ->assertDontSee('Kakao Milik Orang Lain')
+            ->assertViewHas('ringkasan', ['total' => 2, 'aktif' => 1]);
     }
 
     public function test_redirects_guests_to_login(): void

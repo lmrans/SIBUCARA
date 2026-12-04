@@ -13,12 +13,10 @@
                             <dd class="mt-1 text-sm text-gray-900">{{ $jadwal->tanggal?->format('d M Y') ?? '-' }}</dd>
                         </div>
                         <div>
-                            <dt class="text-sm font-medium text-gray-500">{{ __('Waktu Mulai') }}</dt>
-                            <dd class="mt-1 text-sm text-gray-900">{{ substr((string) $jadwal->waktu_mulai, 0, 5) }}</dd>
-                        </div>
-                        <div>
-                            <dt class="text-sm font-medium text-gray-500">{{ __('Waktu Selesai') }}</dt>
-                            <dd class="mt-1 text-sm text-gray-900">{{ $jadwal->waktu_selesai ? substr($jadwal->waktu_selesai, 0, 5) : '-' }}</dd>
+                            <dt class="text-sm font-medium text-gray-500">{{ __('Waktu pelaksanaan') }}</dt>
+                            <dd class="mt-1 text-sm text-gray-900">
+                                <x-jadwal-waktu :mulai="$jadwal->waktu_mulai" :selesai="$jadwal->waktu_selesai" />
+                            </dd>
                         </div>
                         <div>
                             <dt class="text-sm font-medium text-gray-500">{{ __('Tugas') }}</dt>

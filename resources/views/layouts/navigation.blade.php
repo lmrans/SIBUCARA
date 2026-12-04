@@ -47,8 +47,7 @@
         $sections = [
             'Menu Utama' => [
                 $link('Dashboard', 'dashboard', 'fa-house', 'dashboard'),
-                $link('Tanaman', 'mandor.tanaman.index', 'fa-seedling'),
-                $link('Budidaya', 'mandor.kegiatan.index', 'fa-tractor'),
+                $link('Budidaya', 'mandor.budidaya.index', 'fa-tractor'),
                 $link('Tugas', 'mandor.tugas.index', 'fa-clipboard-check'),
                 $link('Jadwal', 'mandor.jadwal.index', 'fa-calendar-days'),
                 $link('Monitoring', 'mandor.monitoring-pekerjaan.index', 'fa-chart-pie'),

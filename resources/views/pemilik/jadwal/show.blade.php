@@ -24,7 +24,9 @@
                         </div>
                         <div>
                             <dt class="text-sm font-medium text-gray-500">{{ __('Waktu') }}</dt>
-                            <dd class="mt-1 text-sm text-gray-900">{{ substr($jadwal->waktu_mulai, 0, 5) }}@if ($jadwal->waktu_selesai) - {{ substr($jadwal->waktu_selesai, 0, 5) }}@endif</dd>
+                            <dd class="mt-1 text-sm text-gray-900">
+                                <x-jadwal-waktu :mulai="$jadwal->waktu_mulai" :selesai="$jadwal->waktu_selesai" />
+                            </dd>
                         </div>
                         <div class="sm:col-span-2">
                             <dt class="text-sm font-medium text-gray-500">{{ __('Keterangan') }}</dt>
@@ -33,9 +35,6 @@
                     </dl>
 
                     <div class="flex flex-wrap items-center gap-3">
-                        <a href="{{ route('pemilik.jadwal.edit', $jadwal) }}" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#2e7d32] border border-transparent rounded-xl font-semibold text-sm text-white shadow-sm hover:bg-[#1b5e20] focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-2 transition ease-in-out duration-150">
-                            {{ __('Ubah Jadwal') }}
-                        </a>
                         <a href="{{ route('pemilik.jadwal.index') }}" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-sm text-slate-700 shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-2 transition ease-in-out duration-150">
                             {{ __('Kembali') }}
                         </a>

@@ -56,7 +56,9 @@
                                 @forelse ($tugas->jadwalPekerjaans as $jadwal)
                                     <tr>
                                         <td class="px-4 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-sm text-gray-500">{{ $jadwal->tanggal?->format('d/m/Y') }}</td>
-                                        <td class="px-4 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-sm text-gray-500">{{ substr($jadwal->waktu_mulai, 0, 5) }}@if ($jadwal->waktu_selesai) - {{ substr($jadwal->waktu_selesai, 0, 5) }}@endif</td>
+                                        <td class="px-4 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-sm text-gray-500">
+                                            <x-jadwal-waktu :mulai="$jadwal->waktu_mulai" :selesai="$jadwal->waktu_selesai" />
+                                        </td>
                                         <td class="px-4 sm:px-6 py-3 sm:py-4 text-sm text-gray-500">{{ $jadwal->keterangan ?: '-' }}</td>
                                     </tr>
                                 @empty

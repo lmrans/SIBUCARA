@@ -2,10 +2,15 @@
 
 namespace Tests\Feature\Http\Controllers\Pemilik;
 
+use App\Models\KegiatanBudidaya;
+use App\Models\Lahan;
+use App\Models\Panen;
 use App\Models\Pertanian;
 use App\Models\Tanaman;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -61,6 +66,8 @@ class TanamanControllerTest extends TestCase
 
     public function test_creates_a_plant_in_an_owned_farm(): void
     {
+        Storage::fake('public');
+
         $pemilik = User::factory()->pemilik()->create();
         $pertanian = Pertanian::factory()->create(['pemilik_id' => $pemilik->id]);
 
@@ -71,6 +78,10 @@ class TanamanControllerTest extends TestCase
             'jumlah' => 25,
             'tanggal_tanam' => '2026-11-01',
             'status' => 'aktif',
+            'kode_lahan' => 'Petak A-01',
+            'tahap_pertumbuhan' => 'vegetatif',
+            'kondisi_tanaman' => 'Daun tumbuh sehat.',
+            'foto' => UploadedFile::fake()->image('cabai.png'),
         ]);
 
         $response->assertRedirect(route('pemilik.tanaman.index'));
@@ -78,6 +89,66 @@ class TanamanControllerTest extends TestCase
             'pertanian_id' => $pertanian->id,
             'nama_tanaman' => 'Cabai Rawit Baru',
             'status' => 'aktif',
+            'tahap_pertumbuhan' => 'vegetatif',
+            'kondisi_tanaman' => 'Daun tumbuh sehat.',
+        ]);
+
+        $tanaman = Tanaman::where('nama_tanaman', 'Cabai Rawit Baru')->firstOrFail();
+        $this->assertSame('Petak A-01', $tanaman->lahan->kode_lahan);
+        $this->assertNotNull($tanaman->foto);
+        Storage::disk('public')->assertExists($tanaman->foto);
+        $this->assertDatabaseHas('lahans', [
+            'pertanian_id' => $pertanian->id,
+            'kode_lahan' => 'Petak A-01',
+        ]);
+    }
+
+    public function test_rejects_unknown_growth_stage_and_non_image_upload(): void
+    {
+        $pemilik = User::factory()->pemilik()->create();
+        $pertanian = Pertanian::factory()->create(['pemilik_id' => $pemilik->id]);
+
+        $response = $this->actingAs($pemilik)->post(route('pemilik.tanaman.store'), [
+            'pertanian_id' => $pertanian->id,
+            'nama_tanaman' => 'Cabai Tidak Valid',
+            'jenis' => 'Cabai Rawit',
+            'jumlah' => 25,
+            'tanggal_tanam' => '2026-11-01',
+            'status' => 'aktif',
+            'tahap_pertumbuhan' => 'tahap_rekaan',
+            'foto' => UploadedFile::fake()->create('dokumen.pdf', 100, 'application/pdf'),
+        ]);
+
+        $response->assertSessionHasErrors(['tahap_pertumbuhan', 'foto']);
+        $this->assertDatabaseMissing('tanamen', ['nama_tanaman' => 'Cabai Tidak Valid']);
+    }
+
+    public function test_reuses_plot_code_only_within_the_same_farm(): void
+    {
+        $pemilik = User::factory()->pemilik()->create();
+        $pertanianPertama = Pertanian::factory()->create(['pemilik_id' => $pemilik->id]);
+        $pertanianKedua = Pertanian::factory()->create(['pemilik_id' => $pemilik->id]);
+
+        foreach ([$pertanianPertama, $pertanianPertama, $pertanianKedua] as $index => $pertanian) {
+            $this->actingAs($pemilik)->post(route('pemilik.tanaman.store'), [
+                'pertanian_id' => $pertanian->id,
+                'nama_tanaman' => 'Tanaman Petak '.$index,
+                'jenis' => 'Sayuran',
+                'jumlah' => 10,
+                'tanggal_tanam' => '2026-11-01',
+                'status' => 'aktif',
+                'kode_lahan' => 'A-01',
+            ])->assertRedirect(route('pemilik.tanaman.index'));
+        }
+
+        $this->assertDatabaseCount('lahans', 2);
+        $this->assertDatabaseHas('lahans', [
+            'pertanian_id' => $pertanianPertama->id,
+            'kode_lahan' => 'A-01',
+        ]);
+        $this->assertDatabaseHas('lahans', [
+            'pertanian_id' => $pertanianKedua->id,
+            'kode_lahan' => 'A-01',
         ]);
     }
 
@@ -112,6 +183,9 @@ class TanamanControllerTest extends TestCase
             'jumlah' => 30,
             'tanggal_tanam' => '2026-11-02',
             'status' => 'nonaktif',
+            'kode_lahan' => 'Petak B-02',
+            'tahap_pertumbuhan' => 'berbuah',
+            'kondisi_tanaman' => 'Buah mulai matang.',
         ]);
 
         $response->assertRedirect(route('pemilik.tanaman.index'));
@@ -119,7 +193,50 @@ class TanamanControllerTest extends TestCase
             'id' => $tanaman->id,
             'nama_tanaman' => 'Cabai Rawit Diperbarui',
             'status' => 'nonaktif',
+            'tahap_pertumbuhan' => 'berbuah',
+            'kondisi_tanaman' => 'Buah mulai matang.',
         ]);
+        $this->assertSame('Petak B-02', $tanaman->fresh()->lahan->kode_lahan);
+    }
+
+    public function test_replaces_and_removes_a_plant_photo(): void
+    {
+        Storage::fake('public');
+
+        $pemilik = User::factory()->pemilik()->create();
+        $pertanian = Pertanian::factory()->create(['pemilik_id' => $pemilik->id]);
+        $fotoLama = UploadedFile::fake()->image('lama.png')->store('tanaman', 'public');
+        $tanaman = Tanaman::factory()->create([
+            'pertanian_id' => $pertanian->id,
+            'foto' => $fotoLama,
+        ]);
+
+        $payload = [
+            'pertanian_id' => $pertanian->id,
+            'nama_tanaman' => $tanaman->nama_tanaman,
+            'jenis' => $tanaman->jenis,
+            'jumlah' => $tanaman->jumlah,
+            'tanggal_tanam' => $tanaman->tanggal_tanam->format('Y-m-d'),
+            'status' => $tanaman->status,
+        ];
+
+        $this->actingAs($pemilik)->put(route('pemilik.tanaman.update', $tanaman), [
+            ...$payload,
+            'foto' => UploadedFile::fake()->image('baru.png'),
+        ])->assertRedirect(route('pemilik.tanaman.index'));
+
+        $fotoBaru = $tanaman->fresh()->foto;
+        $this->assertNotSame($fotoLama, $fotoBaru);
+        Storage::disk('public')->assertMissing($fotoLama);
+        Storage::disk('public')->assertExists($fotoBaru);
+
+        $this->actingAs($pemilik)->put(route('pemilik.tanaman.update', $tanaman), [
+            ...$payload,
+            'hapus_foto' => '1',
+        ])->assertRedirect(route('pemilik.tanaman.index'));
+
+        $this->assertNull($tanaman->fresh()->foto);
+        Storage::disk('public')->assertMissing($fotoBaru);
     }
 
     public function test_deletes_an_owned_plant(): void
@@ -142,5 +259,51 @@ class TanamanControllerTest extends TestCase
         $response = $this->actingAs($pemilik)->get(route('pemilik.tanaman.show', $tanaman));
 
         $response->assertNotFound();
+    }
+
+    public function test_plant_detail_shows_age_cultivation_history_and_harvests(): void
+    {
+        $this->travelTo('2026-12-04 12:00:00');
+
+        $pemilik = User::factory()->pemilik()->create();
+        $pertanian = Pertanian::factory()->create(['pemilik_id' => $pemilik->id]);
+        $lahan = Lahan::create([
+            'pertanian_id' => $pertanian->id,
+            'kode_lahan' => 'C-03',
+        ]);
+        $tanaman = Tanaman::factory()->create([
+            'pertanian_id' => $pertanian->id,
+            'lahan_id' => $lahan->id,
+            'tanggal_tanam' => '2026-11-20',
+            'tahap_pertumbuhan' => 'berbuah',
+            'kondisi_tanaman' => 'Buah mulai matang.',
+        ]);
+        KegiatanBudidaya::factory()->create([
+            'tanaman_id' => $tanaman->id,
+            'nama_kegiatan' => 'Pemupukan awal',
+            'tanggal' => '2026-11-25',
+            'status' => 'selesai',
+        ]);
+        Panen::factory()->create([
+            'tanaman_id' => $tanaman->id,
+            'tanggal_panen' => '2026-12-01',
+            'jumlah' => 3.5,
+            'satuan' => 'kg',
+            'kualitas' => 'A',
+        ]);
+
+        $response = $this->actingAs($pemilik)->get(route('pemilik.tanaman.show', $tanaman));
+
+        $response
+            ->assertOk()
+            ->assertSee('C-03')
+            ->assertSee('14 hari')
+            ->assertSee('Berbuah')
+            ->assertSee('Buah mulai matang.')
+            ->assertSee('Pemupukan awal')
+            ->assertSee('Selesai')
+            ->assertSee('3.50 kg')
+            ->assertSee('01 Dec 2026')
+            ->assertSee(route('pemilik.budidaya.index', ['pertanian_id' => $pertanian->id]), false);
     }
 }

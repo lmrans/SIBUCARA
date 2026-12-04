@@ -57,7 +57,11 @@ class JadwalControllerTest extends TestCase
     {
         $pemilik = User::factory()->pemilik()->create();
         $tugas = $this->buatTugasMilik($pemilik, 'Tugas pertanian sendiri');
-        JadwalPekerjaan::factory()->create(['tugas_id' => $tugas->id]);
+        JadwalPekerjaan::factory()->create([
+            'tugas_id' => $tugas->id,
+            'waktu_mulai' => null,
+            'waktu_selesai' => null,
+        ]);
         $tugasLain = Tugas::factory()->create(['judul_tugas' => 'Tugas pertanian orang lain']);
         JadwalPekerjaan::factory()->create(['tugas_id' => $tugasLain->id]);
 
@@ -66,7 +70,11 @@ class JadwalControllerTest extends TestCase
         $response
             ->assertOk()
             ->assertSee('Tugas pertanian sendiri')
-            ->assertDontSee('Tugas pertanian orang lain');
+            ->assertDontSee('Tugas pertanian orang lain')
+            ->assertSee('Detail')
+            ->assertSee('Waktu belum ditentukan')
+            ->assertDontSee('Tambah Jadwal')
+            ->assertDontSee('Ubah Jadwal');
     }
 
     public function test_redirects_guests_to_login(): void
@@ -86,68 +94,52 @@ class JadwalControllerTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function test_creates_a_schedule_for_an_owned_task(): void
+    public function test_rejects_all_schedule_writes_from_the_read_only_menu(): void
     {
         $pemilik = User::factory()->pemilik()->create();
         $tugas = $this->buatTugasMilik($pemilik, 'Tugas milik sendiri');
-
-        $response = $this->actingAs($pemilik)->post(
-            route('pemilik.jadwal.store'),
-            $this->dataJadwal($tugas)
-        );
-
-        $response->assertRedirect(route('pemilik.jadwal.index'));
-        $this->assertDatabaseHas('jadwal_pekerjaans', [
+        $jadwal = JadwalPekerjaan::factory()->create([
             'tugas_id' => $tugas->id,
+            'tanggal' => '2026-11-20',
             'waktu_mulai' => '07:30:00',
             'waktu_selesai' => '11:30:00',
-            'keterangan' => 'Penyulaman pagi hari',
+            'keterangan' => 'Jadwal yang sudah ada',
+        ]);
+        $collectionUrl = route('pemilik.jadwal.index');
+        $detailUrl = route('pemilik.jadwal.show', $jadwal);
+
+        $this->actingAs($pemilik)
+            ->get($collectionUrl.'/create')
+            ->assertNotFound();
+
+        $this->get($detailUrl.'/edit')->assertNotFound();
+        $this->post($collectionUrl, $this->dataJadwal($tugas))->assertMethodNotAllowed();
+        $this->put($detailUrl, $this->dataJadwal($tugas))->assertMethodNotAllowed();
+        $this->delete($detailUrl)->assertMethodNotAllowed();
+
+        $this->assertDatabaseCount('jadwal_pekerjaans', 1);
+        $this->assertDatabaseHas('jadwal_pekerjaans', [
+            'id' => $jadwal->id,
+            'tugas_id' => $tugas->id,
+            'tanggal' => '2026-11-20 00:00:00',
+            'waktu_mulai' => '07:30:00',
+            'waktu_selesai' => '11:30:00',
+            'keterangan' => 'Jadwal yang sudah ada',
         ]);
     }
 
-    public function test_rejects_a_schedule_for_a_task_owned_by_another_pemilik(): void
-    {
-        $pemilik = User::factory()->pemilik()->create();
-        $tugas = Tugas::factory()->create();
-
-        $response = $this->actingAs($pemilik)->post(
-            route('pemilik.jadwal.store'),
-            $this->dataJadwal($tugas)
-        );
-
-        $response->assertSessionHasErrors('tugas_id');
-    }
-
-    public function test_reports_missing_required_schedule_fields(): void
-    {
-        $pemilik = User::factory()->pemilik()->create();
-
-        $response = $this->actingAs($pemilik)->post(route('pemilik.jadwal.store'), []);
-
-        $response->assertSessionHasErrors(['tugas_id', 'tanggal', 'waktu_mulai']);
-    }
-
-    public function test_updates_an_owned_schedule_and_persists_the_change(): void
+    public function test_shows_owned_schedule_without_write_actions(): void
     {
         $pemilik = User::factory()->pemilik()->create();
         $tugas = $this->buatTugasMilik($pemilik, 'Tugas milik sendiri');
         $jadwal = JadwalPekerjaan::factory()->create(['tugas_id' => $tugas->id]);
 
-        $data = $this->dataJadwal($tugas);
-        $data['waktu_mulai'] = '08:00';
-        $data['keterangan'] = 'Jadwal diubah';
+        $response = $this->actingAs($pemilik)->get(route('pemilik.jadwal.show', $jadwal));
 
-        $response = $this->actingAs($pemilik)->put(
-            route('pemilik.jadwal.update', $jadwal),
-            $data
-        );
-
-        $response->assertRedirect(route('pemilik.jadwal.index'));
-        $this->assertDatabaseHas('jadwal_pekerjaans', [
-            'id' => $jadwal->id,
-            'waktu_mulai' => '08:00:00',
-            'keterangan' => 'Jadwal diubah',
-        ]);
+        $response
+            ->assertOk()
+            ->assertSee('Tugas milik sendiri')
+            ->assertDontSee('Ubah Jadwal');
     }
 
     public function test_returns_404_for_a_schedule_from_another_owners_farm(): void

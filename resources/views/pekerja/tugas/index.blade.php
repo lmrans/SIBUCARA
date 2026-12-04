@@ -28,7 +28,10 @@
                                         <td class="px-4 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-sm text-gray-500">{{ $statusLabels[$tugasan->status] ?? $tugasan->status }}</td>
                                         <td class="px-4 sm:px-6 py-3 sm:py-4 text-sm text-gray-500">
                                             @forelse ($tugasan->jadwalPekerjaans->take(2) as $jadwal)
-                                                <span class="block">{{ $jadwal->tanggal?->format('d M Y') }} {{ substr((string) $jadwal->waktu_mulai, 0, 5) }}</span>
+                                                <span class="block">
+                                                    {{ $jadwal->tanggal?->format('d M Y') }}
+                                                    · <x-jadwal-waktu :mulai="$jadwal->waktu_mulai" :selesai="$jadwal->waktu_selesai" />
+                                                </span>
                                             @empty
                                                 <span>-</span>
                                             @endforelse

@@ -121,6 +121,8 @@ class TugasControllerTest extends TestCase
         JadwalPekerjaan::factory()->create([
             'tugas_id' => $tugas->id,
             'keterangan' => 'Jadwal penyiraman',
+            'waktu_mulai' => null,
+            'waktu_selesai' => '10:00:00',
         ]);
         LaporanPekerjaan::factory()->create([
             'tugas_id' => $tugas->id,
@@ -135,6 +137,7 @@ class TugasControllerTest extends TestCase
             ->assertSee('Detail Tugas')
             ->assertSee($tugas->judul_tugas)
             ->assertSee('Jadwal penyiraman')
+            ->assertSee('Selesai 10:00')
             ->assertSee('Revisi');
     }
 
