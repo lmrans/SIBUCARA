@@ -5,6 +5,7 @@ namespace Tests\Feature\Http\Controllers\Pekerja;
 use App\Models\Notifikasi;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
@@ -70,6 +71,35 @@ class NotifikasiControllerTest extends TestCase
             ->assertDontSee('Notifikasi orang lain');
     }
 
+    public function test_navigation_shows_only_the_current_workers_unread_notifications(): void
+    {
+        $pekerja = User::factory()->pekerja()->create();
+        $notifikasi = Notifikasi::factory()->create([
+            'user_id' => $pekerja->id,
+            'judul' => 'Lamaran Pekerja Disetujui',
+            'pesan' => 'Lamaran Anda telah disetujui.',
+        ]);
+        Notifikasi::factory()->create([
+            'user_id' => $pekerja->id,
+            'judul' => 'Notifikasi Sudah Dibaca',
+            'status_baca' => 'dibaca',
+        ]);
+        Notifikasi::factory()->create([
+            'judul' => 'Notifikasi Pekerja Lain',
+        ]);
+
+        $response = $this->actingAs($pekerja)->get(route('pekerja.pengajuan.index'));
+
+        $response
+            ->assertOk()
+            ->assertSee('1 belum dibaca')
+            ->assertSee('Lamaran Pekerja Disetujui')
+            ->assertSee('Lamaran Anda telah disetujui.')
+            ->assertSee(route('pekerja.notifikasi.update', $notifikasi))
+            ->assertDontSee('Notifikasi Sudah Dibaca')
+            ->assertDontSee('Notifikasi Pekerja Lain');
+    }
+
     public function test_pekerja_dapat_menandai_notifikasinya_sudah_dibaca(): void
     {
         [$pekerja, $notifikasi] = $this->pekerjaDanNotifikasi();
@@ -82,6 +112,28 @@ class NotifikasiControllerTest extends TestCase
             'id' => $notifikasi->id,
             'status_baca' => 'dibaca',
         ]);
+    }
+
+    public function test_navigasi_pekerja_membatasi_pratinjau_notifikasi_dan_query(): void
+    {
+        $pekerja = User::factory()->pekerja()->create();
+        $notifikasis = Notifikasi::factory()->count(12)->for($pekerja)->create(['status_baca' => 'belum_dibaca']);
+
+        $this->actingAs($pekerja);
+        DB::enableQueryLog();
+        try {
+            $response = $this->get(route('profile.edit'));
+            $jumlahQuery = count(DB::getQueryLog());
+        } finally {
+            DB::disableQueryLog();
+            DB::flushQueryLog();
+        }
+
+        $response->assertOk()
+            ->assertSee('12 belum dibaca')
+            ->assertSee(route('pekerja.notifikasi.update', $notifikasis->last()))
+            ->assertDontSee('action="'.route('pekerja.notifikasi.update', $notifikasis->first()).'"', false);
+        $this->assertLessThanOrEqual(2, $jumlahQuery);
     }
 
     public function test_tidak_dapat_menandai_notifikasi_orang_lain_sudah_dibaca(): void

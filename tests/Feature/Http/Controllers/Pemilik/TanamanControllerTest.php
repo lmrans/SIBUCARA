@@ -5,6 +5,7 @@ namespace Tests\Feature\Http\Controllers\Pemilik;
 use App\Models\KegiatanBudidaya;
 use App\Models\Lahan;
 use App\Models\Panen;
+use App\Models\Penjualan;
 use App\Models\Pertanian;
 use App\Models\Tanaman;
 use App\Models\User;
@@ -45,6 +46,54 @@ class TanamanControllerTest extends TestCase
             ->assertOk()
             ->assertSee('Cabai Rawit Milik Sendiri')
             ->assertDontSee('Cabai Rawit Pemilik Lain');
+    }
+
+    public function test_filters_plants_to_the_selected_owned_farm(): void
+    {
+        $pemilik = User::factory()->pemilik()->create();
+        $pertanianTerpilih = Pertanian::factory()->create([
+            'pemilik_id' => $pemilik->id,
+            'nama_pertanian' => 'Kebun Kakao',
+        ]);
+        $pertanianLain = Pertanian::factory()->create(['pemilik_id' => $pemilik->id]);
+        $tanamanTerpilih = Tanaman::factory()->create([
+            'pertanian_id' => $pertanianTerpilih->id,
+            'nama_tanaman' => 'A Kakao Terpilih',
+        ]);
+        foreach (range(1, 10) as $index) {
+            Tanaman::factory()->create([
+                'pertanian_id' => $pertanianTerpilih->id,
+                'nama_tanaman' => 'Kakao Tambahan '.$index,
+            ]);
+        }
+        Tanaman::factory()->create([
+            'pertanian_id' => $pertanianLain->id,
+            'nama_tanaman' => 'Cabai Tidak Terpilih',
+        ]);
+
+        $response = $this->actingAs($pemilik)->get(route('pemilik.tanaman.index', [
+            'pertanian_id' => $pertanianTerpilih->id,
+        ]));
+
+        $response
+            ->assertOk()
+            ->assertSee('Kakao Terpilih')
+            ->assertDontSee('Cabai Tidak Terpilih')
+            ->assertSee('value="'.$pertanianTerpilih->id.'" selected', false)
+            ->assertSee(route('pemilik.tanaman.show', $tanamanTerpilih), false)
+            ->assertSee('pertanian_id='.$pertanianTerpilih->id.'&amp;page=2', false);
+    }
+
+    public function test_rejects_a_plant_list_filter_for_another_owners_farm(): void
+    {
+        $pemilik = User::factory()->pemilik()->create();
+        $pertanianAsing = Pertanian::factory()->create();
+
+        $response = $this->actingAs($pemilik)->get(route('pemilik.tanaman.index', [
+            'pertanian_id' => $pertanianAsing->id,
+        ]));
+
+        $response->assertSessionHasErrors('pertanian_id');
     }
 
     public function test_redirects_guests_to_login(): void
@@ -249,6 +298,32 @@ class TanamanControllerTest extends TestCase
 
         $response->assertRedirect(route('pemilik.tanaman.index'));
         $this->assertDatabaseMissing('tanamen', ['id' => $tanaman->id]);
+    }
+
+    public function test_tanaman_dengan_penjualan_tidak_dapat_dipindahkan_atau_dihapus(): void
+    {
+        Storage::fake('public');
+        $pemilik = User::factory()->pemilik()->create();
+        $pertanian = Pertanian::factory()->for($pemilik, 'pemilik')->create();
+        $pertanianBaru = Pertanian::factory()->for($pemilik, 'pemilik')->create();
+        $tanaman = Tanaman::factory()->for($pertanian)->create();
+        $panen = Panen::factory()->for($tanaman)->create(['jumlah' => 50]);
+        $penjualan = Penjualan::factory()->for($panen)->create(['jumlah' => 20]);
+
+        $this->actingAs($pemilik)->put(route('pemilik.tanaman.update', $tanaman), [
+            'pertanian_id' => $pertanianBaru->id,
+            'nama_tanaman' => $tanaman->nama_tanaman,
+            'jenis' => $tanaman->jenis,
+            'jumlah' => $tanaman->jumlah,
+            'tanggal_tanam' => $tanaman->tanggal_tanam->format('Y-m-d'),
+            'status' => $tanaman->status,
+            'foto' => UploadedFile::fake()->image('pengganti.png'),
+        ])->assertSessionHasErrors('pertanian_id');
+        Storage::disk('public')->assertDirectoryEmpty('tanaman');
+
+        $this->delete(route('pemilik.tanaman.destroy', $tanaman))->assertSessionHasErrors('tanaman_id');
+        $this->assertDatabaseHas('tanamen', ['id' => $tanaman->id, 'pertanian_id' => $pertanian->id]);
+        $this->assertDatabaseHas('penjualans', ['id' => $penjualan->id, 'panen_id' => $panen->id]);
     }
 
     public function test_returns_404_for_a_plant_from_another_owners_farm(): void

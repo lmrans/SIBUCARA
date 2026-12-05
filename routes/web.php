@@ -8,6 +8,7 @@ use App\Http\Controllers\Mandor\InformasiKeuanganController as MandorInformasiKe
 use App\Http\Controllers\Mandor\JadwalController as MandorJadwalController;
 use App\Http\Controllers\Mandor\LaporanController as MandorLaporanController;
 use App\Http\Controllers\Mandor\LaporanPertanianController as MandorLaporanPertanianController;
+use App\Http\Controllers\Mandor\LowonganPekerjaController;
 use App\Http\Controllers\Mandor\MonitoringController;
 use App\Http\Controllers\Mandor\NotifikasiController as MandorNotifikasiController;
 use App\Http\Controllers\Mandor\PanenController as MandorPanenController;
@@ -136,6 +137,11 @@ Route::middleware(['auth'])->group(function () {
             Route::resource('pengajuan', PengajuanController::class)
                 ->only(['index', 'create', 'store']);
 
+            Route::get('/lowongan-pekerja', [LowonganPekerjaController::class, 'index'])
+                ->name('lowongan-pekerja.index');
+            Route::put('/lowongan-pekerja/{pertanian}', [LowonganPekerjaController::class, 'update'])
+                ->name('lowongan-pekerja.update');
+
             // FR-10: verifikasi pendaftaran pekerja
             Route::resource('verifikasi-pekerja', VerifikasiPekerjaController::class)
                 ->only(['index', 'show', 'update']);
@@ -153,6 +159,8 @@ Route::middleware(['auth'])->group(function () {
                 ->only(['index', 'show']);
 
             // FR-20 dan FR-21: laporan pekerjaan dan validasinya
+            Route::get('/laporan/pdf', [MandorLaporanController::class, 'pdf'])
+                ->name('laporan.pdf');
             Route::resource('laporan', MandorLaporanController::class)
                 ->only(['index', 'show', 'update']);
 
@@ -213,7 +221,7 @@ Route::middleware(['auth'])->group(function () {
 
             // FR-18 dan FR-19: laporan hasil pekerjaan dan bukti
             Route::resource('laporan', PekerjaLaporanController::class)
-                ->only(['index', 'create', 'store', 'show']);
+                ->only(['index', 'create', 'store', 'show', 'edit', 'update']);
 
             // FR-31: notifikasi terkait tugas dan perubahan status
             Route::post('/notifikasi/tandai-semua-dibaca', [PekerjaNotifikasiController::class, 'tandaiSemuaDibaca'])

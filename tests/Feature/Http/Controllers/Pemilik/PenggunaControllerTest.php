@@ -45,7 +45,7 @@ class PenggunaControllerTest extends TestCase
             ->assertDontSee('Pekerja Asing');
     }
 
-    public function test_does_not_show_a_member_with_a_pending_membership(): void
+    public function test_excludes_pending_members_from_owner_list_while_showing_the_application_notification(): void
     {
         $pemilik = User::factory()->pemilik()->create();
         $pertanian = Pertanian::factory()->create(['pemilik_id' => $pemilik->id]);
@@ -60,7 +60,11 @@ class PenggunaControllerTest extends TestCase
 
         $response
             ->assertOk()
-            ->assertDontSee('Calon Mandor Menunggu');
+            ->assertSee('Calon Mandor Menunggu')
+            ->assertViewHas(
+                'penggunas',
+                fn ($penggunas): bool => ! $penggunas->getCollection()->contains('id', $calonMandor->id)
+            );
     }
 
     public function test_redirects_guests_to_login(): void

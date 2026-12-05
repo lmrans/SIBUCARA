@@ -49,7 +49,7 @@
                             <h3 class="mt-1 text-xl font-bold text-slate-900 sm:text-2xl">
                                 {{ __('Anda belum terdaftar di pertanian manapun') }}</h3>
                             <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
-                                {{ __('Data tugas, jadwal, dan laporan akan muncul setelah pengajuan Anda disetujui oleh pemilik lahan.') }}
+                                {{ __('Data tugas, jadwal, dan laporan akan muncul setelah pengajuan Anda disetujui oleh Mandor pertanian.') }}
                             </p>
                         </div>
                     </div>
@@ -62,7 +62,7 @@
                                 <p class="text-sm text-blue-900">
                                     {{ __('Pengajuan Anda ke') }}
                                     <span class="font-semibold">{{ $pengajuan->pertanian->nama_pertanian }}</span>
-                                    {{ __('sedang menunggu verifikasi pemilik.') }}
+                                    {{ __('sedang menunggu verifikasi Mandor.') }}
                                 </p>
                             </div>
                             <a href="{{ route('pekerja.pengajuan.index') }}"
@@ -150,7 +150,14 @@
                                                     <i class="fa-solid fa-users text-slate-400" aria-hidden="true"></i>
                                                     {{ $lahan->anggota_count ?? 0 }} {{ __('anggota') }}
                                                 </span>
+                                                <span class="inline-flex items-center gap-1.5 rounded-lg bg-green-50 px-2.5 py-1.5 text-green-700">
+                                                    <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
+                                                    {{ $lahan->kuota_pekerja === null ? __('Tanpa batas') : max($lahan->kuota_pekerja - $lahan->pekerja_aktif_count, 0).' '.__('lowongan') }}
+                                                </span>
                                             </div>
+                                            <p class="mb-4 text-xs text-slate-500">
+                                                {{ __('Rentang usia') }}: {{ $lahan->usia_pekerja_min }}–{{ $lahan->usia_pekerja_max }} {{ __('tahun') }}
+                                            </p>
 
                                             <div
                                                 class="mt-auto flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
@@ -179,14 +186,14 @@
                                 class="mt-4 flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-6 text-center">
                                 <i class="fa-solid fa-seedling text-xl text-slate-300" aria-hidden="true"></i>
                                 <p class="text-sm text-slate-500">
-                                    {{ __('Belum ada lahan yang tersedia untuk diajukan saat ini.') }}</p>
+                                    {{ __('Belum ada lowongan pekerja yang tersedia untuk diajukan saat ini.') }}</p>
                             </div>
                         @endif
 
                         <div
                             class="mt-4 flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
                             <p class="text-xs text-slate-500">
-                                {{ __('Setiap pengajuan akan diverifikasi oleh pemilik lahan.') }}</p>
+                                {{ __('Setiap pengajuan akan diverifikasi oleh Mandor pertanian.') }}</p>
                             <a href="{{ $lahanTersedia->isNotEmpty() ? route('pekerja.pengajuan.create') : route('pekerja.pengajuan.index') }}"
                                 class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2e7d32] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1b5e20]">
                                 <i class="fa-solid fa-user-plus" aria-hidden="true"></i>

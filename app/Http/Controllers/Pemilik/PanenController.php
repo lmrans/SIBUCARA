@@ -25,7 +25,7 @@ class PanenController extends Controller
         return [
             'tanaman_id' => ['required', Rule::exists('tanamen', 'id')->whereIn('pertanian_id', $pertanianIds)],
             'tanggal_panen' => ['required', 'date'],
-            'jumlah' => ['required', 'numeric', 'min:0.01'],
+            'jumlah' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:99999999.99'],
             'satuan' => ['required', 'string', 'max:30'],
             'kualitas' => ['required', 'string', 'max:30'],
         ];
@@ -107,7 +107,7 @@ class PanenController extends Controller
     {
         $this->abortIfNotOwned($request, $panen);
 
-        $panen->update($request->validate($this->validationRules($request->user()->id)));
+        $panen->perbaruiHasilPanen($request->validate($this->validationRules($request->user()->id)));
 
         return redirect()->route('pemilik.panen.index')
             ->with('success', 'Data panen berhasil diperbarui.');
@@ -117,7 +117,7 @@ class PanenController extends Controller
     {
         $this->abortIfNotOwned($request, $panen);
 
-        $panen->delete();
+        $panen->hapusJikaBelumTerjual();
 
         return redirect()->route('pemilik.panen.index')
             ->with('success', 'Data panen berhasil dihapus.');

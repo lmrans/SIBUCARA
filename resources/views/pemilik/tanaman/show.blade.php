@@ -121,8 +121,11 @@
                         <a href="{{ route('pemilik.tanaman.edit', $tanaman) }}" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#2e7d32] border border-transparent rounded-xl font-semibold text-sm text-white shadow-sm hover:bg-[#1b5e20] focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-2 transition ease-in-out duration-150">
                             {{ __('Edit') }}
                         </a>
-                        <a href="{{ route('pemilik.budidaya.index', ['pertanian_id' => $tanaman->pertanian_id]) }}" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-sm text-slate-700 shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-2 transition ease-in-out duration-150">
-                            {{ __('Kembali ke Budidaya') }}
+                        <a href="{{ route('pemilik.tanaman.index', ['pertanian_id' => $tanaman->pertanian_id]) }}" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-sm text-slate-700 shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-2 transition ease-in-out duration-150">
+                            {{ __('Kembali ke Daftar Tanaman') }}
+                        </a>
+                        <a href="{{ route('pemilik.budidaya.index', ['pertanian_id' => $tanaman->pertanian_id]) }}" class="px-2 py-2.5 text-sm font-semibold text-green-700 hover:underline">
+                            {{ __('Lihat Budidaya') }}
                         </a>
                     </div>
                 </div>

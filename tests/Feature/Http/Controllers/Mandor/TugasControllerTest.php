@@ -4,6 +4,7 @@ namespace Tests\Feature\Http\Controllers\Mandor;
 
 use App\Models\JadwalPekerjaan;
 use App\Models\KegiatanBudidaya;
+use App\Models\Lahan;
 use App\Models\LaporanPekerjaan;
 use App\Models\Membership;
 use App\Models\Pertanian;
@@ -356,6 +357,7 @@ class TugasControllerTest extends TestCase
                 'terjadwal' => 0,
                 'berlangsung' => 1,
                 'selesai' => 1,
+                'ditutup' => 0,
                 'total' => 2,
             ]);
     }
@@ -426,6 +428,86 @@ class TugasControllerTest extends TestCase
             ->assertSee($pekerja->name)
             ->assertDontSee($kegiatanLain->nama_kegiatan)
             ->assertDontSee($pekerjaLain->name);
+    }
+
+    public function test_create_membedakan_kegiatan_serupa_dengan_jenis_tanaman_lahan_dan_tanggal(): void
+    {
+        [$mandor, $kegiatan] = $this->mandorKegiatanDanPekerja();
+        $pertanianId = $kegiatan->tanaman->pertanian_id;
+        $lahanPertama = Lahan::create([
+            'pertanian_id' => $pertanianId,
+            'kode_lahan' => 'A-01',
+        ]);
+        $lahanKedua = Lahan::create([
+            'pertanian_id' => $pertanianId,
+            'kode_lahan' => 'B-02',
+        ]);
+
+        $kegiatan->tanaman->update([
+            'nama_tanaman' => 'Cabai Rawit',
+            'jenis' => 'Rawit Merah',
+            'lahan_id' => $lahanPertama->id,
+            'jumlah' => 80,
+            'tanggal_tanam' => '2026-11-01',
+            'tahap_pertumbuhan' => 'berbuah',
+            'kondisi_tanaman' => 'Daun sehat',
+        ]);
+        $kegiatan->update([
+            'nama_kegiatan' => 'Perawatan Tanaman',
+            'tanggal' => '2026-12-05',
+            'status' => 'berlangsung',
+            'deskripsi' => 'Pengecekan pertumbuhan',
+        ]);
+
+        $tanamanKedua = Tanaman::factory()->create([
+            'pertanian_id' => $pertanianId,
+            'lahan_id' => $lahanKedua->id,
+            'nama_tanaman' => 'Cabai Rawit',
+            'jenis' => 'Rawit Hijau',
+        ]);
+        $kegiatanSerupa = KegiatanBudidaya::factory()->create([
+            'tanaman_id' => $tanamanKedua->id,
+            'nama_kegiatan' => 'Perawatan Tanaman',
+            'tanggal' => '2026-12-10',
+        ]);
+
+        $response = $this->actingAs($mandor)->get(route('mandor.tugas.create', [
+            'pertanian_id' => $pertanianId,
+        ]));
+
+        $response
+            ->assertOk()
+            ->assertSee('#'.$kegiatan->id.' - Perawatan Tanaman')
+            ->assertSee('Rawit Merah')
+            ->assertSee('A-01')
+            ->assertSee('05/12/2026')
+            ->assertSee('#'.$kegiatanSerupa->id.' - Perawatan Tanaman')
+            ->assertSee('Rawit Hijau')
+            ->assertSee('B-02')
+            ->assertSee('10/12/2026')
+            ->assertSee('Objek pekerjaan')
+            ->assertSee('Deskripsi kegiatan')
+            ->assertSee('Kondisi tanaman');
+    }
+
+    public function test_create_memberi_tahu_mandor_jika_pertanian_belum_memiliki_kegiatan(): void
+    {
+        $mandor = User::factory()->mandor()->create();
+        $pertanian = Pertanian::factory()->create();
+        Membership::factory()->create([
+            'pertanian_id' => $pertanian->id,
+            'user_id' => $mandor->id,
+            'status' => 'disetujui',
+        ]);
+
+        $response = $this->actingAs($mandor)->get(route('mandor.tugas.create', [
+            'pertanian_id' => $pertanian->id,
+        ]));
+
+        $response
+            ->assertOk()
+            ->assertSee('Belum ada kegiatan budidaya pada pertanian ini.')
+            ->assertSee('Minta pemilik menambahkan kegiatan terlebih dahulu.');
     }
 
     public function test_mandor_tidak_dapat_membuat_tugas_dengan_kegiatan_dari_pertanian_lain(): void
@@ -582,6 +664,6 @@ class TugasControllerTest extends TestCase
             ->assertSee($kegiatan->tanaman->pertanian->nama_pertanian)
             ->assertSee('Pemupukan tahap awal')
             ->assertSee('Pupuk sudah diberikan pada tanaman.')
-            ->assertSee('tanggal pelaksanaan bukan tenggat khusus tugas.');
+            ->assertSee('Batas penilaian penyelesaian mengikuti akhir jadwal terakhir');
     }
 }

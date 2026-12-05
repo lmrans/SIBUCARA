@@ -9,6 +9,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class TugasController extends Controller
@@ -37,6 +38,9 @@ class TugasController extends Controller
 
         return view('pekerja.tugas.index', [
             'tugas' => $this->tugasSaya($request)
+                ->where('status', '!=', 'ditutup')
+                ->whereDoesntHave('laporanPekerjaans', fn ($query) => $query
+                    ->where('status_validasi', 'disetujui'))
                 ->with(['budidaya.tanaman', 'jadwalPekerjaans'])
                 ->latest()
                 ->paginate(10),
@@ -65,12 +69,27 @@ class TugasController extends Controller
     public function updateStatus(Request $request, Tugas $tugas): RedirectResponse
     {
         $this->abortIfBukanMilikSaya($request, $tugas);
-
         $validated = $request->validate([
             'status' => ['required', Rule::in(['berlangsung', 'selesai'])],
         ]);
 
-        $tugas->update(['status' => $validated['status']]);
+        DB::transaction(function () use ($request, $tugas, $validated): void {
+            $tugas = Tugas::query()->lockForUpdate()->findOrFail($tugas->id);
+            abort_unless($tugas->ditugaskan_ke === $request->user()->id, 404);
+            abort_if($tugas->status === 'ditutup', 409, 'Tugas sudah ditutup.');
+            abort_if(
+                $tugas->laporanPekerjaans()->where('status_validasi', 'disetujui')->exists(),
+                409,
+                'Tugas sudah diterima dan tidak dapat diubah.'
+            );
+
+            $tugas->update([
+                'status' => $validated['status'],
+                'selesai_pada' => $validated['status'] === 'selesai'
+                    ? ($tugas->selesai_pada ?? now())
+                    : null,
+            ]);
+        });
 
         return redirect()->route('pekerja.tugas.show', $tugas)
             ->with('success', 'Status tugas berhasil diperbarui.');

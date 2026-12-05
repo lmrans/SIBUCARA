@@ -24,13 +24,21 @@ class PenjualanController extends Controller
     {
         abort_unless($request->user()->isMandor(), 403);
 
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'bulan' => ['nullable', 'date_format:Y-m'],
+        ]);
+
         $penjualans = Penjualan::query()
             ->whereHas('panen.tanaman', fn ($q) => $q->whereIn('pertanian_id', $this->pertanianIds($request)))
             ->with('panen.tanaman.pertanian')
+            ->filter($filters)
             ->latest('tanggal_penjualan')
-            ->paginate(10);
+            ->latest('id')
+            ->paginate(10)
+            ->withQueryString();
 
-        return view('mandor.penjualan.index', ['penjualans' => $penjualans]);
+        return view('mandor.penjualan.index', ['penjualans' => $penjualans, 'filters' => $filters]);
     }
 
     public function show(Request $request, Penjualan $penjualan): View

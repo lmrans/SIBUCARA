@@ -44,6 +44,11 @@ class KeuanganController extends Controller
         abort_unless($transaksi->pertanian?->pemilik_id === $request->user()->id, 404);
     }
 
+    private function abortIfDariPenjualan(TransaksiKeuangan $transaksi): void
+    {
+        abort_if($transaksi->penjualan_id !== null, 409, 'Ubah atau hapus transaksi ini melalui penjualan terkait.');
+    }
+
     /**
      * @return array<string, float>
      */
@@ -116,6 +121,7 @@ class KeuanganController extends Controller
     public function edit(Request $request, TransaksiKeuangan $keuangan): View
     {
         $this->abortIfNotOwned($request, $keuangan);
+        $this->abortIfDariPenjualan($keuangan);
 
         return view('pemilik.keuangan.edit', [
             'transaksi' => $keuangan,
@@ -127,6 +133,7 @@ class KeuanganController extends Controller
     public function update(Request $request, TransaksiKeuangan $keuangan): RedirectResponse
     {
         $this->abortIfNotOwned($request, $keuangan);
+        $this->abortIfDariPenjualan($keuangan);
 
         $validated = $request->validate($this->validationRules($request->user()->id));
         $validated['user_id'] = $request->user()->id;
@@ -140,6 +147,7 @@ class KeuanganController extends Controller
     public function destroy(Request $request, TransaksiKeuangan $keuangan): RedirectResponse
     {
         $this->abortIfNotOwned($request, $keuangan);
+        $this->abortIfDariPenjualan($keuangan);
 
         $keuangan->delete();
 

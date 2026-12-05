@@ -3,6 +3,7 @@
 namespace Tests\Feature\Http\Controllers\Pemilik;
 
 use App\Models\Panen;
+use App\Models\Penjualan;
 use App\Models\Pertanian;
 use App\Models\Tanaman;
 use App\Models\User;
@@ -13,6 +14,33 @@ use Tests\TestCase;
 class PanenControllerTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_panen_yang_sudah_terjual_tidak_bisa_dikurangi_di_bawah_penjualan_atau_dihapus(): void
+    {
+        $pemilik = User::factory()->pemilik()->create();
+        $pertanian = Pertanian::factory()->for($pemilik, 'pemilik')->create();
+        $tanaman = Tanaman::factory()->for($pertanian)->create();
+        $panen = Panen::factory()->for($tanaman)->create(['jumlah' => 50, 'satuan' => 'kg', 'kualitas' => 'A']);
+        $penjualan = Penjualan::factory()->for($panen)->create(['jumlah' => 30]);
+        $data = [
+            'tanaman_id' => $tanaman->id,
+            'tanggal_panen' => '2026-11-12',
+            'jumlah' => 29.99,
+            'satuan' => 'kg',
+            'kualitas' => 'A',
+        ];
+
+        $this->actingAs($pemilik)->put(route('pemilik.panen.update', $panen), $data)
+            ->assertSessionHasErrors('jumlah');
+
+        $data['jumlah'] = 50;
+        $data['satuan'] = 'ikat';
+        $this->put(route('pemilik.panen.update', $panen), $data)->assertSessionHasErrors('satuan');
+
+        $this->delete(route('pemilik.panen.destroy', $panen))->assertSessionHasErrors('panen_id');
+        $this->assertDatabaseHas('panens', ['id' => $panen->id, 'jumlah' => 50, 'satuan' => 'kg']);
+        $this->assertDatabaseHas('penjualans', ['id' => $penjualan->id, 'panen_id' => $panen->id, 'jumlah' => 30]);
+    }
 
     /**
      * @return array<string, array<int, string>>

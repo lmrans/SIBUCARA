@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Pemilik;
 
 use App\Http\Controllers\Controller;
 use App\Models\Lahan;
+use App\Models\Penjualan;
 use App\Models\Pertanian;
 use App\Models\Tanaman;
 use Illuminate\Contracts\View\View;
@@ -12,7 +13,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use RuntimeException;
+use Throwable;
 
 class TanamanController extends Controller
 {
@@ -87,13 +90,32 @@ class TanamanController extends Controller
     {
         abort_unless($request->user()->isPemilik(), 403);
 
+        $filters = $request->validate([
+            'pertanian_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('pertanians', 'id')->where('pemilik_id', $request->user()->id),
+            ],
+        ]);
+        $pertanianId = isset($filters['pertanian_id']) ? (int) $filters['pertanian_id'] : null;
+        $pertanians = Pertanian::query()
+            ->where('pemilik_id', $request->user()->id)
+            ->orderBy('nama_pertanian')
+            ->get(['id', 'nama_pertanian']);
+
         $tanamen = Tanaman::query()
             ->whereHas('pertanian', fn ($q) => $q->where('pemilik_id', $request->user()->id))
+            ->when($pertanianId !== null, fn ($query) => $query->where('pertanian_id', $pertanianId))
             ->with(['pertanian', 'lahan'])
             ->orderBy('nama_tanaman')
-            ->paginate(10);
+            ->paginate(10)
+            ->withQueryString();
 
-        return view('pemilik.tanaman.index', ['tanamen' => $tanamen]);
+        return view('pemilik.tanaman.index', [
+            'tanamen' => $tanamen,
+            'pertanians' => $pertanians,
+            'pertanianId' => $pertanianId,
+        ]);
     }
 
     public function create(Request $request): View
@@ -161,25 +183,37 @@ class TanamanController extends Controller
 
         $validated = $request->validate($this->validationRules($request->user()->id));
         $fotoPath = $this->simpanFoto($request);
-        $fotoLama = $tanaman->foto;
-        $lahanLama = $tanaman->lahan;
         $hapusFoto = $request->boolean('hapus_foto');
         unset($validated['foto']);
 
-        if ($fotoPath !== null) {
-            $validated['foto'] = $fotoPath;
-        } elseif ($hapusFoto) {
-            $validated['foto'] = null;
-        }
+        try {
+            $fotoLama = DB::transaction(function () use ($validated, $tanaman, $fotoPath, $hapusFoto): ?string {
+                $tanaman = Tanaman::query()->lockForUpdate()->findOrFail($tanaman->id);
+                $fotoLama = $tanaman->foto;
+                $lahanLama = $tanaman->lahan;
 
-        DB::transaction(function () use ($validated, $tanaman, $lahanLama): void {
-            $tanaman->update($this->dataDenganLahan($validated));
+                if ($tanaman->pertanian_id !== (int) $validated['pertanian_id']) {
+                    $this->pastikanTidakAdaPenjualan($tanaman, 'pertanian_id', 'Tanaman dengan penjualan tidak dapat dipindahkan ke pertanian lain.');
+                }
 
-            if ($lahanLama !== null && ! $lahanLama->tanamen()->exists()) {
-                $lahanLama->delete();
+                if ($fotoPath !== null || $hapusFoto) {
+                    $validated['foto'] = $fotoPath;
+                }
+
+                $tanaman->update($this->dataDenganLahan($validated));
+                if ($lahanLama !== null && ! $lahanLama->tanamen()->exists()) {
+                    $lahanLama->delete();
+                }
+
+                return $fotoLama;
+            }, attempts: 5);
+        } catch (Throwable $exception) {
+            if ($fotoPath !== null) {
+                Storage::disk('public')->delete($fotoPath);
             }
-        });
 
+            throw $exception;
+        }
         if (($fotoPath !== null || $hapusFoto) && $fotoLama !== null) {
             $this->hapusFoto($fotoLama);
         }
@@ -192,16 +226,18 @@ class TanamanController extends Controller
     {
         $this->abortIfNotOwned($request, $tanaman);
 
-        $foto = $tanaman->foto;
-        $lahan = $tanaman->lahan;
-
-        DB::transaction(function () use ($tanaman, $lahan): void {
+        $foto = DB::transaction(function () use ($tanaman): ?string {
+            $tanaman = Tanaman::query()->lockForUpdate()->findOrFail($tanaman->id);
+            $this->pastikanTidakAdaPenjualan($tanaman, 'tanaman_id', 'Tanaman tidak dapat dihapus selama hasil panennya memiliki penjualan.');
+            $lahan = $tanaman->lahan;
             $tanaman->delete();
 
             if ($lahan !== null && ! $lahan->tanamen()->exists()) {
                 $lahan->delete();
             }
-        });
+
+            return $tanaman->foto;
+        }, attempts: 5);
 
         if ($foto !== null) {
             $this->hapusFoto($foto);
@@ -209,5 +245,14 @@ class TanamanController extends Controller
 
         return redirect()->route('pemilik.tanaman.index')
             ->with('success', 'Data tanaman berhasil dihapus.');
+    }
+
+    private function pastikanTidakAdaPenjualan(Tanaman $tanaman, string $kolom, string $pesan): void
+    {
+        $panenIds = $tanaman->panens()->orderBy('id')->lockForUpdate()->pluck('id');
+
+        if (Penjualan::whereIn('panen_id', $panenIds)->lockForUpdate()->first(['id']) !== null) {
+            throw ValidationException::withMessages([$kolom => $pesan]);
+        }
     }
 }

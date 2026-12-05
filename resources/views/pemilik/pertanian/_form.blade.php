@@ -38,4 +38,16 @@
         <textarea id="deskripsi" name="deskripsi" rows="4" class="mt-1 block w-full border-slate-200 focus:border-green-600 focus:ring-green-600 rounded-xl shadow-sm">{{ old('deskripsi', $pertanian?->deskripsi) }}</textarea>
         <x-input-error :messages="$errors->get('deskripsi')" class="mt-2" />
     </div>
+
+    <div class="rounded-xl border border-slate-200 p-4">
+        <input type="hidden" name="menerima_mandor" value="0">
+        <label for="menerima_mandor" class="flex items-start gap-3">
+            <input id="menerima_mandor" name="menerima_mandor" type="checkbox" value="1" class="mt-1 rounded border-slate-300 text-green-600 shadow-sm focus:ring-green-600" @checked((bool) old('menerima_mandor', $pertanian?->menerima_mandor ?? false))>
+            <span>
+                <span class="block text-sm font-medium text-gray-900">{{ __('Membuka lowongan Mandor') }}</span>
+                <span class="mt-1 block text-sm text-gray-500">{{ __('Mandor dapat melihat pertanian ini dan mengirim pengajuan. Menutup lowongan tidak mengubah pengajuan yang sedang menunggu atau Mandor yang sudah aktif.') }}</span>
+            </span>
+        </label>
+        <x-input-error :messages="$errors->get('menerima_mandor')" class="mt-2" />
+    </div>
 </div>

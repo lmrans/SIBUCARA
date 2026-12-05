@@ -11,6 +11,7 @@ use App\Models\Tanaman;
 use App\Models\Tugas;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -54,6 +55,17 @@ class TugasControllerTest extends TestCase
         return [
             'berlangsung' => ['berlangsung'],
             'selesai' => ['selesai'],
+        ];
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: string, 2: string}>
+     */
+    public static function hasilPenyelesaian(): array
+    {
+        return [
+            'selesai terlambat' => ['2026-12-01 12:01:00', 'Terlambat Diselesaikan', 'bg-yellow-100'],
+            'selesai tepat waktu' => ['2026-12-01 12:00:00', 'Selesai Tepat Waktu', 'bg-green-100'],
         ];
     }
 
@@ -114,6 +126,36 @@ class TugasControllerTest extends TestCase
             ->assertDontSee($tugas->judul_tugas);
     }
 
+    public function test_index_menyembunyikan_tugas_yang_laporannya_sudah_disetujui(): void
+    {
+        [$pekerja, $tugasDisetujui] = $this->pekerjaDanTugas();
+        $pertanianId = $tugasDisetujui->budidaya->tanaman->pertanian_id;
+        $tanaman = Tanaman::factory()->create(['pertanian_id' => $pertanianId]);
+        $kegiatan = KegiatanBudidaya::factory()->create(['tanaman_id' => $tanaman->id]);
+        $tugasRevisi = Tugas::factory()->create([
+            'budidaya_id' => $kegiatan->id,
+            'ditugaskan_ke' => $pekerja->id,
+            'judul_tugas' => 'Tugas masih perlu revisi',
+        ]);
+        LaporanPekerjaan::factory()->create([
+            'tugas_id' => $tugasDisetujui->id,
+            'pekerja_id' => $pekerja->id,
+            'status_validasi' => 'disetujui',
+        ]);
+        LaporanPekerjaan::factory()->create([
+            'tugas_id' => $tugasRevisi->id,
+            'pekerja_id' => $pekerja->id,
+            'status_validasi' => 'revisi',
+        ]);
+
+        $response = $this->actingAs($pekerja)->get(route('pekerja.tugas.index'));
+
+        $response
+            ->assertOk()
+            ->assertDontSee($tugasDisetujui->judul_tugas)
+            ->assertSee($tugasRevisi->judul_tugas);
+    }
+
     public function test_show_menampilkan_detail_tugas_jadwal_dan_laporan(): void
     {
         [$pekerja, $tugas] = $this->pekerjaDanTugas();
@@ -138,7 +180,29 @@ class TugasControllerTest extends TestCase
             ->assertSee($tugas->judul_tugas)
             ->assertSee('Jadwal penyiraman')
             ->assertSee('Selesai 10:00')
-            ->assertSee('Revisi');
+            ->assertSee('Perlu Revisi');
+    }
+
+    #[DataProvider('hasilPenyelesaian')]
+    public function test_show_menampilkan_status_waktu_penyelesaian_dengan_warna_yang_sesuai(
+        string $selesaiPada,
+        string $keterangan,
+        string $warna
+    ): void {
+        [$pekerja, $tugas] = $this->pekerjaDanTugas('selesai');
+        $tugas->update(['selesai_pada' => $selesaiPada]);
+        JadwalPekerjaan::factory()->create([
+            'tugas_id' => $tugas->id,
+            'tanggal' => '2026-12-01',
+            'waktu_selesai' => '12:00:00',
+        ]);
+
+        $response = $this->actingAs($pekerja)->get(route('pekerja.tugas.show', $tugas));
+
+        $response
+            ->assertOk()
+            ->assertSee($keterangan)
+            ->assertSee($warna, false);
     }
 
     public function test_show_menolak_tugas_yang_tidak_ditugaskan_ke_pekerja(): void
@@ -164,6 +228,7 @@ class TugasControllerTest extends TestCase
     public function test_pekerja_dapat_memperbarui_status_ke_status_yang_diizinkan(string $status): void
     {
         [$pekerja, $tugas] = $this->pekerjaDanTugas();
+        $this->travelTo(Carbon::parse('2026-12-05 14:30:00'));
 
         $response = $this->actingAs($pekerja)
             ->put(route('pekerja.tugas.status', $tugas), ['status' => $status]);
@@ -173,6 +238,7 @@ class TugasControllerTest extends TestCase
         $this->assertDatabaseHas('tugas', [
             'id' => $tugas->id,
             'status' => $status,
+            'selesai_pada' => $status === 'selesai' ? now()->toDateTimeString() : null,
         ]);
     }
 
@@ -199,6 +265,25 @@ class TugasControllerTest extends TestCase
             ->put(route('pekerja.tugas.status', $tugas), []);
 
         $response->assertSessionHasErrors('status');
+    }
+
+    public function test_pekerja_tidak_dapat_mengubah_status_tugas_setelah_laporan_disetujui(): void
+    {
+        [$pekerja, $tugas] = $this->pekerjaDanTugas();
+        LaporanPekerjaan::factory()->create([
+            'tugas_id' => $tugas->id,
+            'pekerja_id' => $pekerja->id,
+            'status_validasi' => 'disetujui',
+        ]);
+
+        $response = $this->actingAs($pekerja)
+            ->put(route('pekerja.tugas.status', $tugas), ['status' => 'berlangsung']);
+
+        $response->assertConflict();
+        $this->assertDatabaseHas('tugas', [
+            'id' => $tugas->id,
+            'status' => 'terjadwal',
+        ]);
     }
 
     public function test_tidak_dapat_memperbarui_tugas_orang_lain(): void

@@ -14,11 +14,6 @@
                             <h3 class="text-lg font-semibold text-gray-900">{{ __('Riwayat Pengajuan') }}</h3>
                             <p class="mt-1 text-sm text-gray-500">{{ __('Status pengajuan bergabung Anda ke pertanian.') }}</p>
                         </div>
-                        @if ($pertanianTersedia->isNotEmpty())
-                            <a href="{{ route('mandor.pengajuan.create') }}" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#2e7d32] border border-transparent rounded-xl font-semibold text-sm text-white shadow-sm hover:bg-[#1b5e20] focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-2 transition ease-in-out duration-150">
-                                {{ __('Ajukan Bergabung') }}
-                            </a>
-                        @endif
                     </div>
 
                     <div class="overflow-x-auto rounded-xl border border-slate-100">
@@ -50,83 +45,70 @@
                 </div>
             </section>
 
-            <section class="flex flex-col gap-4">
+            <section class="flex flex-col gap-4" x-data="{
+                kataKunci: '',
+                filterLowongan: 'semua',
+                tampilkanSemuaPertanian: false,
+                dataPertanian: @js($pertanians->map(fn ($pertanian) => [
+                    'id' => $pertanian->id,
+                    'kataKunci' => \Illuminate\Support\Str::lower(implode(' ', array_filter([
+                        $pertanian->nama_pertanian,
+                        $pertanian->lokasi,
+                        $pertanian->pemilik?->name,
+                    ]))),
+                    'lowonganTerbuka' => $pertanian->menerima_mandor,
+                ])->values()),
+                get pertanianTersaring() {
+                    const kataKunci = this.kataKunci.trim().toLowerCase();
+
+                    return this.dataPertanian
+                        .filter(pertanian => (!kataKunci || pertanian.kataKunci.includes(kataKunci))
+                            && (this.filterLowongan === 'semua' || pertanian.lowonganTerbuka));
+                },
+            }">
                 <div class="flex flex-wrap items-end justify-between gap-3">
                     <div>
-                        <h3 class="text-lg font-semibold text-gray-900">{{ __('Pertanian yang Membuka Rekrutmen Mandor') }}</h3>
-                        <p class="mt-1 text-sm text-gray-500">{{ __('Beberapa pertanian yang masih membuka kesempatan untuk bergabung.') }}</p>
+                        <h3 class="text-lg font-semibold text-gray-900">{{ __('Kesempatan Bergabung sebagai Mandor') }}</h3>
+                        <p class="mt-1 text-sm text-gray-500">{{ __('Pertanian yang menutup lowongan tetap terlihat, tetapi pengajuan hanya dapat dikirim ke pertanian yang membuka lowongan.') }}</p>
+                        <p class="mt-1 text-sm text-gray-500">{{ __('Jumlah pelamar menghitung pengajuan Mandor yang masih menunggu keputusan.') }}</p>
                     </div>
-                    @if ($pertanianTersedia->count() > 3)
-                        <a href="#semua-pertanian" class="inline-flex items-center gap-2 text-sm font-semibold text-green-700 hover:text-green-800">
-                            {{ __('Lihat Semua Pertanian') }}
-                            <i class="fa-solid fa-arrow-down text-xs"></i>
-                        </a>
-                    @endif
                 </div>
 
-                @if ($pertanianTersedia->isEmpty())
+                @if ($pertanians->isEmpty())
                     <div class="rounded-2xl border border-dashed border-slate-200 bg-white p-8 text-center">
                         <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-green-50 text-green-700">
                             <i class="fa-solid fa-seedling"></i>
                         </span>
-                        <p class="mt-4 text-sm font-semibold text-gray-800">{{ __('Belum ada pertanian yang membuka rekrutmen mandor saat ini.') }}</p>
+                        <p class="mt-4 text-sm font-semibold text-gray-800">{{ __('Belum ada pertanian lain yang dapat diajukan saat ini.') }}</p>
                         <p class="mt-1 text-sm text-gray-500">{{ __('Silakan cek kembali nanti.') }}</p>
                     </div>
                 @else
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-                        @foreach ($pertanianTersedia->take(3) as $pertanian)
-                            <article class="group flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-100 transition hover:-translate-y-0.5 hover:shadow-md">
-                                <div class="h-1.5 w-full bg-gradient-to-r from-[#2e7d32] via-green-500 to-emerald-400"></div>
-                                <div class="flex flex-1 flex-col gap-4 p-5">
-                                    <div class="flex items-start justify-between gap-3">
-                                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-green-50 text-green-700">
-                                            <i class="fa-solid fa-seedling"></i>
-                                        </span>
-                                        <span class="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-700">
-                                            <span class="h-1.5 w-1.5 rounded-full bg-green-500"></span>
-                                            {{ __('Tersedia') }}
-                                        </span>
-                                    </div>
-
-                                    <div class="flex flex-col gap-1">
-                                        <h4 class="text-base font-semibold text-gray-900">{{ $pertanian->nama_pertanian }}</h4>
-                                        <p class="flex items-center gap-1.5 text-sm text-gray-500">
-                                            <i class="fa-solid fa-location-dot text-xs text-green-600"></i>
-                                            <span>{{ $pertanian->lokasi }}</span>
-                                        </p>
-                                    </div>
-
-                                    <p class="text-sm text-gray-600">
-                                        {{ \Illuminate\Support\Str::limit($pertanian->deskripsi ?: __('Pertanian ini membuka kesempatan untuk bergabung sebagai mandor.'), 110) }}
-                                    </p>
-
-                                    <div class="mt-auto flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
-                                        <div class="min-w-0">
-                                            <p class="text-xs text-gray-400">{{ __('Pemilik') }}</p>
-                                            <p class="truncate text-sm font-medium text-gray-700">{{ $pertanian->pemilik?->name ?? '-' }}</p>
-                                        </div>
-                                        <a href="#semua-pertanian" class="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-green-700 hover:text-green-800">
-                                            {{ __('Lihat Selengkapnya') }}
-                                            <i class="fa-solid fa-arrow-down text-xs"></i>
-                                        </a>
-                                    </div>
-                                </div>
-                            </article>
-                        @endforeach
-                    </div>
-                @endif
-            </section>
-
-            @if ($pertanianTersedia->isNotEmpty())
-                <section id="semua-pertanian" class="flex scroll-mt-24 flex-col gap-4">
-                    <div>
-                        <h3 class="text-lg font-semibold text-gray-900">{{ __('Semua Pertanian Tersedia') }}</h3>
-                        <p class="mt-1 text-sm text-gray-500">{{ __('Pilih pertanian yang ingin Anda ajukan untuk bergabung sebagai mandor.') }}</p>
+                    <div class="grid grid-cols-1 gap-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-100 md:grid-cols-2">
+                        <div>
+                            <x-input-label for="kata_kunci_pertanian" :value="__('Cari pertanian')" />
+                            <x-text-input id="kata_kunci_pertanian" type="search" x-model="kataKunci" class="mt-1 block w-full" :placeholder="__('Nama, lokasi, atau pemilik')" />
+                        </div>
+                        <div>
+                            <x-input-label for="filter_lowongan" :value="__('Filter lowongan')" />
+                            <select id="filter_lowongan" x-model="filterLowongan" class="mt-1 block w-full rounded-xl border-slate-200 shadow-sm focus:border-green-600 focus:ring-green-600">
+                                <option value="semua">{{ __('Semua pertanian') }}</option>
+                                <option value="dibuka">{{ __('Lowongan tersedia') }}</option>
+                            </select>
+                        </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-                        @foreach ($pertanianTersedia as $pertanian)
-                            <article class="flex h-full flex-col rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-100 transition hover:shadow-md">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <p x-cloak class="text-sm text-gray-500">
+                            <span x-text="pertanianTersaring.length">0</span> {{ __('pertanian ditemukan') }}
+                        </p>
+                        <button type="button" x-cloak x-show="kataKunci !== '' || filterLowongan !== 'semua'" x-on:click="kataKunci = ''; filterLowongan = 'semua'; tampilkanSemuaPertanian = false" class="text-sm font-semibold text-green-700 hover:text-green-800">
+                            {{ __('Atur ulang filter') }}
+                        </button>
+                    </div>
+
+                    <div id="semua-pertanian" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+                        @foreach ($pertanians as $pertanian)
+                            <article class="flex h-full flex-col rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-100 transition hover:shadow-md" x-cloak x-show="pertanianTersaring.some(pertanian => pertanian.id === {{ $pertanian->id }}) && (tampilkanSemuaPertanian || kataKunci.trim() !== '' || filterLowongan !== 'semua' || {{ $loop->iteration <= 5 ? 'true' : 'false' }})" x-bind:style="'order: ' + pertanianTersaring.findIndex(pertanian => pertanian.id === {{ $pertanian->id }})">
                                 <div class="flex items-start justify-between gap-3">
                                     <div class="min-w-0">
                                         <h4 class="truncate text-base font-semibold text-gray-900">{{ $pertanian->nama_pertanian }}</h4>
@@ -135,14 +117,21 @@
                                             <span class="truncate">{{ $pertanian->lokasi }}</span>
                                         </p>
                                     </div>
-                                    <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-700">
-                                        <span class="h-1.5 w-1.5 rounded-full bg-green-500"></span>
-                                        {{ __('Tersedia') }}
-                                    </span>
+                                    @if ($pertanian->menerima_mandor)
+                                        <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-700">
+                                            <span class="h-1.5 w-1.5 rounded-full bg-green-500"></span>
+                                            {{ __('Lowongan Dibuka') }}
+                                        </span>
+                                    @else
+                                        <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
+                                            <span class="h-1.5 w-1.5 rounded-full bg-slate-400"></span>
+                                            {{ __('Lowongan Ditutup') }}
+                                        </span>
+                                    @endif
                                 </div>
 
                                 <p class="mt-3 text-sm text-gray-600">
-                                    {{ \Illuminate\Support\Str::limit($pertanian->deskripsi ?: __('Pertanian ini membuka kesempatan untuk bergabung sebagai mandor.'), 110) }}
+                                    {{ \Illuminate\Support\Str::limit($pertanian->deskripsi ?: ($pertanian->menerima_mandor ? __('Pertanian ini membuka kesempatan untuk bergabung sebagai mandor.') : __('Pertanian ini belum membuka kesempatan untuk bergabung sebagai mandor.')), 110) }}
                                 </p>
 
                                 <dl class="mt-4 grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-3 text-sm">
@@ -156,12 +145,41 @@
                                     </div>
                                 </dl>
 
-                                <a href="{{ route('mandor.pengajuan.create', ['pertanian_id' => $pertanian->id]) }}" class="mt-4 inline-flex items-center justify-center gap-2 rounded-xl bg-[#2e7d32] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1b5e20] focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-2">
-                                    <i class="fa-solid fa-paper-plane text-xs"></i>
-                                    {{ __('Ajukan Bergabung') }}
-                                </a>
+                                <div class="mt-4 flex items-center justify-between gap-3 rounded-xl bg-green-50 px-3 py-2.5">
+                                    <span class="text-sm font-medium text-green-800">{{ __('Pelamar Menunggu') }}</span>
+                                    <span class="inline-flex min-w-8 items-center justify-center rounded-full bg-white px-2.5 py-1 text-sm font-semibold text-green-700">
+                                        {{ $pertanian->pelamar_mandor_menunggu_count }} {{ __('orang') }}
+                                    </span>
+                                </div>
+
+                                @if ($pertanian->menerima_mandor)
+                                    <a href="{{ route('mandor.pengajuan.create', ['pertanian_id' => $pertanian->id]) }}" class="mt-4 inline-flex items-center justify-center gap-2 rounded-xl bg-[#2e7d32] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1b5e20] focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-2">
+                                        <i class="fa-solid fa-paper-plane text-xs"></i>
+                                        {{ __('Ajukan Bergabung') }}
+                                    </a>
+                                @else
+                                    <button type="button" disabled class="mt-4 inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-slate-100 px-4 py-2.5 text-sm font-semibold text-slate-500">
+                                        {{ __('Lowongan Ditutup') }}
+                                    </button>
+                                @endif
                             </article>
                         @endforeach
+                    </div>
+
+                    @if ($pertanians->count() > 5)
+                        <div class="flex justify-center" x-show="pertanianTersaring.length > 5 && kataKunci.trim() === '' && filterLowongan === 'semua'">
+                            <button type="button" x-on:click="tampilkanSemuaPertanian = !tampilkanSemuaPertanian" x-bind:aria-expanded="tampilkanSemuaPertanian.toString()" aria-controls="semua-pertanian" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-green-700 shadow-sm transition hover:bg-green-50 focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-2">
+                                <span x-show="!tampilkanSemuaPertanian">{{ __('Lihat Semua Pertanian') }}</span>
+                                <span x-show="tampilkanSemuaPertanian" x-cloak>{{ __('Tampilkan Lebih Sedikit') }}</span>
+                                <i class="fa-solid fa-chevron-down text-xs" x-show="!tampilkanSemuaPertanian"></i>
+                                <i class="fa-solid fa-chevron-up text-xs" x-show="tampilkanSemuaPertanian" x-cloak></i>
+                            </button>
+                        </div>
+                    @endif
+
+                    <div x-cloak x-show="pertanianTersaring.length === 0" class="rounded-2xl border border-dashed border-slate-200 bg-white p-8 text-center">
+                        <p class="text-sm font-semibold text-gray-800">{{ __('Tidak ada pertanian yang sesuai dengan pencarian atau filter.') }}</p>
+                        <p class="mt-1 text-sm text-gray-500">{{ __('Coba kata kunci atau filter lainnya.') }}</p>
                     </div>
                 </section>
             @endif

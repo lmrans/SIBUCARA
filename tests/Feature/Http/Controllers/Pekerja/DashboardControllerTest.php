@@ -28,7 +28,7 @@ class DashboardControllerTest extends TestCase
             ->assertOk()
             ->assertSee('Dashboard Pekerja')
             ->assertSee('Anda belum terdaftar di pertanian manapun')
-            ->assertSee('Belum ada lahan yang tersedia untuk diajukan saat ini.')
+            ->assertSee('Belum ada lowongan pekerja yang tersedia untuk diajukan saat ini.')
             ->assertSee('Lihat Pengajuan Saya')
             ->assertDontSee('Jadwal Mendatang');
     }
@@ -43,6 +43,10 @@ class DashboardControllerTest extends TestCase
             'luas_lahan' => 2,
             'satuan_luas' => 'hektar',
             'deskripsi' => 'Lahan subur untuk budidaya cabai.',
+            'menerima_pekerja' => true,
+            'kuota_pekerja' => 3,
+            'usia_pekerja_min' => 20,
+            'usia_pekerja_max' => 40,
         ]);
         Membership::factory()->create([
             'pertanian_id' => $lahan->id,
@@ -59,6 +63,8 @@ class DashboardControllerTest extends TestCase
             ->assertSee('Majene')
             ->assertSee('2,00 ha')
             ->assertSee('1 anggota')
+            ->assertSee('2 lowongan')
+            ->assertSee('20–40 tahun')
             ->assertSee('Lahan subur untuk budidaya cabai.')
             ->assertSee('Lamar lahan ini')
             ->assertSee('Cari nama atau lokasi lahan...')
@@ -72,7 +78,10 @@ class DashboardControllerTest extends TestCase
     {
         $pekerja = User::factory()->pekerja()->create();
         $pertanianMenunggu = Pertanian::factory()->create(['nama_pertanian' => 'Kebun Menunggu']);
-        $pertanianAlternatif = Pertanian::factory()->create(['nama_pertanian' => 'Kebun Alternatif']);
+        $pertanianAlternatif = Pertanian::factory()->create([
+            'nama_pertanian' => 'Kebun Alternatif',
+            'menerima_pekerja' => true,
+        ]);
 
         Membership::factory()->create([
             'pertanian_id' => $pertanianMenunggu->id,
@@ -87,7 +96,7 @@ class DashboardControllerTest extends TestCase
             ->assertOk()
             ->assertSee('Pengajuan Anda ke')
             ->assertSee('Kebun Menunggu')
-            ->assertSee('sedang menunggu verifikasi pemilik.')
+            ->assertSee('sedang menunggu verifikasi Mandor.')
             ->assertSee('Kebun Alternatif')
             ->assertViewHas(
                 'lahanTersedia',
@@ -96,6 +105,38 @@ class DashboardControllerTest extends TestCase
             ->assertSee(route('pekerja.pengajuan.index'), false)
             ->assertSee(route('pekerja.pengajuan.create'), false)
             ->assertDontSee('Jadwal Mendatang');
+    }
+
+    public function test_dashboard_hides_closed_and_full_worker_recruitments(): void
+    {
+        $pekerja = User::factory()->pekerja()->create();
+        $penuh = Pertanian::factory()->create([
+            'nama_pertanian' => 'Kebun Penuh',
+            'menerima_pekerja' => true,
+            'kuota_pekerja' => 1,
+        ]);
+        Membership::factory()->create([
+            'pertanian_id' => $penuh->id,
+            'user_id' => User::factory()->pekerja()->create()->id,
+            'status' => 'disetujui',
+        ]);
+        Pertanian::factory()->create([
+            'nama_pertanian' => 'Kebun Ditutup',
+            'menerima_pekerja' => false,
+        ]);
+        Pertanian::factory()->create([
+            'nama_pertanian' => 'Kebun Masih Tersedia',
+            'menerima_pekerja' => true,
+            'kuota_pekerja' => 2,
+        ]);
+
+        $response = $this->actingAs($pekerja)->get(route('pekerja.dashboard'));
+
+        $response
+            ->assertOk()
+            ->assertSee('Kebun Masih Tersedia')
+            ->assertDontSee('Kebun Penuh')
+            ->assertDontSee('Kebun Ditutup');
     }
 
     public function test_unauthenticated_user_is_redirected_to_login(): void

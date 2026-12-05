@@ -38,7 +38,11 @@ class PenjualanControllerTest extends TestCase
             'nama_tanaman' => $overrides['nama_tanaman'] ?? 'Cabai Rawit',
         ]);
 
-        return Panen::factory()->create(['tanaman_id' => $tanaman->id]);
+        return Panen::factory()->create([
+            'tanaman_id' => $tanaman->id,
+            'jumlah' => $overrides['jumlah'] ?? 50,
+            'satuan' => $overrides['satuan'] ?? 'kg',
+        ]);
     }
 
     public function test_lists_only_sales_from_the_owned_farms(): void
@@ -182,7 +186,7 @@ class PenjualanControllerTest extends TestCase
     {
         $pemilik = User::factory()->pemilik()->create();
         $panen = $this->buatPanenMilik($pemilik);
-        $penjualan = Penjualan::factory()->create(['panen_id' => $panen->id]);
+        $penjualan = Penjualan::factory()->create(['panen_id' => $panen->id, 'jumlah' => $panen->jumlah]);
         TransaksiKeuangan::factory()->create([
             'penjualan_id' => $penjualan->id,
             'pertanian_id' => $panen->tanaman->pertanian_id,
@@ -195,6 +199,15 @@ class PenjualanControllerTest extends TestCase
         $response->assertRedirect(route('pemilik.penjualan.index'));
         $this->assertDatabaseMissing('penjualans', ['id' => $penjualan->id]);
         $this->assertDatabaseMissing('transaksi_keuangans', ['penjualan_id' => $penjualan->id]);
+
+        $this->post(route('pemilik.penjualan.store'), [
+            'panen_id' => $panen->id,
+            'tanggal_penjualan' => '2026-11-14',
+            'pembeli' => 'Pembeli pengganti',
+            'jumlah' => $panen->jumlah,
+            'harga_satuan' => 100,
+        ])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('penjualans', ['panen_id' => $panen->id, 'pembeli' => 'Pembeli pengganti']);
     }
 
     public function test_returns_404_for_a_sale_from_another_owners_farm(): void
@@ -205,5 +218,99 @@ class PenjualanControllerTest extends TestCase
         $response = $this->actingAs($pemilik)->get(route('pemilik.penjualan.show', $penjualan));
 
         $response->assertNotFound();
+    }
+
+    public function test_penjualan_kumulatif_menerima_batas_stok_dan_menolak_kelebihannya(): void
+    {
+        $pemilik = User::factory()->pemilik()->create();
+        $panen = $this->buatPanenMilik($pemilik, ['jumlah' => 0.3]);
+        Penjualan::factory()->for($panen)->create(['jumlah' => 0.1]);
+        $data = [
+            'panen_id' => $panen->id,
+            'tanggal_penjualan' => '2026-11-12',
+            'pembeli' => 'Pedagang Pasar',
+            'jumlah' => 0.21,
+            'harga_satuan' => 100,
+        ];
+
+        $this->actingAs($pemilik)->from(route('pemilik.penjualan.create'))
+            ->post(route('pemilik.penjualan.store'), $data)
+            ->assertSessionHasErrors('jumlah');
+        $this->assertDatabaseCount('penjualans', 1);
+        $this->assertDatabaseCount('transaksi_keuangans', 0);
+
+        $data['jumlah'] = 0.2;
+        $this->post(route('pemilik.penjualan.store'), $data)
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('pemilik.penjualan.index'));
+        $this->assertDatabaseHas('penjualans', ['panen_id' => $panen->id, 'pembeli' => 'Pedagang Pasar', 'jumlah' => 0.2]);
+        $this->assertDatabaseHas('transaksi_keuangans', ['user_id' => $pemilik->id, 'jumlah' => 20]);
+    }
+
+    public function test_edit_menggunakan_stok_tersedia_ditambah_jumlah_penjualan_itu_sendiri(): void
+    {
+        $pemilik = User::factory()->pemilik()->create();
+        $panen = $this->buatPanenMilik($pemilik);
+        Penjualan::factory()->for($panen)->create(['jumlah' => 30]);
+        $penjualan = Penjualan::factory()->for($panen)->create(['jumlah' => 15]);
+        $data = [
+            'panen_id' => $panen->id,
+            'tanggal_penjualan' => '2026-11-12',
+            'pembeli' => $penjualan->pembeli,
+            'jumlah' => 21,
+            'harga_satuan' => 100,
+        ];
+
+        $this->actingAs($pemilik)->put(route('pemilik.penjualan.update', $penjualan), $data)
+            ->assertSessionHasErrors('jumlah');
+        $this->assertDatabaseHas('penjualans', ['id' => $penjualan->id, 'jumlah' => 15]);
+
+        $data['jumlah'] = 20;
+        $this->put(route('pemilik.penjualan.update', $penjualan), $data)
+            ->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('penjualans', ['id' => $penjualan->id, 'jumlah' => 20]);
+        $this->assertDatabaseHas('transaksi_keuangans', ['penjualan_id' => $penjualan->id, 'jumlah' => 2000]);
+    }
+
+    public function test_penjualan_menolak_satuan_berbeda_pada_pencatatan_dan_pemindahan(): void
+    {
+        $pemilik = User::factory()->pemilik()->create();
+        $panen = $this->buatPanenMilik($pemilik);
+        $panenIkat = $this->buatPanenMilik($pemilik, ['satuan' => 'ikat']);
+        $penjualan = Penjualan::factory()->for($panen)->create(['jumlah' => 10]);
+        $data = [
+            'panen_id' => $panen->id,
+            'tanggal_penjualan' => '2026-11-12',
+            'pembeli' => 'Pedagang Pasar',
+            'jumlah' => 10,
+            'harga_satuan' => 100,
+            'satuan' => 'ikat',
+        ];
+
+        $this->actingAs($pemilik)->post(route('pemilik.penjualan.store'), $data)
+            ->assertSessionHasErrors('panen_id');
+
+        $data['panen_id'] = $panenIkat->id;
+        $this->put(route('pemilik.penjualan.update', $penjualan), $data)
+            ->assertSessionHasErrors('panen_id');
+        $this->assertDatabaseCount('penjualans', 1);
+        $this->assertDatabaseHas('penjualans', ['id' => $penjualan->id, 'panen_id' => $panen->id]);
+        $this->assertDatabaseCount('transaksi_keuangans', 0);
+    }
+
+    public function test_filter_penjualan_mencari_tanaman_dalam_bulan_dan_pertanian_yang_sesuai(): void
+    {
+        $pemilik = User::factory()->pemilik()->create();
+        $panen = $this->buatPanenMilik($pemilik, ['nama_tanaman' => 'Tomat Ceri']);
+        Penjualan::factory()->for($panen)->create(['tanggal_penjualan' => '2026-11-30', 'pembeli' => 'Pembeli November']);
+        Penjualan::factory()->for($panen)->create(['tanggal_penjualan' => '2026-12-01', 'pembeli' => 'Pembeli Desember']);
+        $panenLain = $this->buatPanenMilik(User::factory()->pemilik()->create(), ['nama_tanaman' => 'Tomat Ceri']);
+        Penjualan::factory()->for($panenLain)->create(['tanggal_penjualan' => '2026-11-30', 'pembeli' => 'Pembeli Pertanian Lain']);
+
+        $this->actingAs($pemilik)->get(route('pemilik.penjualan.index', ['search' => 'Tomat', 'bulan' => '2026-11']))
+            ->assertOk()
+            ->assertSee('Pembeli November')
+            ->assertDontSee('Pembeli Desember')
+            ->assertDontSee('Pembeli Pertanian Lain');
     }
 }

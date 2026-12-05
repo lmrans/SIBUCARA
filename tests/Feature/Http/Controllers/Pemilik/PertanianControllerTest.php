@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Http\Controllers\Pemilik;
 
+use App\Models\Lahan;
 use App\Models\Membership;
 use App\Models\Pertanian;
 use App\Models\Tanaman;
@@ -48,6 +49,112 @@ class PertanianControllerTest extends TestCase
             ->assertSee('1');
     }
 
+    public function test_search_matches_owned_farm_name_or_location_and_keeps_unfiltered_summary(): void
+    {
+        $pemilik = User::factory()->pemilik()->create();
+        Pertanian::factory()->create([
+            'pemilik_id' => $pemilik->id,
+            'nama_pertanian' => 'Kebun Kakao',
+            'lokasi' => 'Lembang',
+        ]);
+        Pertanian::factory()->create([
+            'pemilik_id' => $pemilik->id,
+            'nama_pertanian' => 'Kebun Sayur',
+            'lokasi' => 'Bandung',
+        ]);
+        Pertanian::factory()->create([
+            'pemilik_id' => $pemilik->id,
+            'nama_pertanian' => 'Kebun Teh',
+            'lokasi' => 'Garut',
+        ]);
+        Pertanian::factory()->create([
+            'nama_pertanian' => 'Kebun Kakao Pemilik Lain',
+            'lokasi' => 'Lembang',
+        ]);
+
+        $byName = $this->actingAs($pemilik)->get(route('pemilik.pertanian.index', ['search' => 'Kakao']));
+        $byLocation = $this->actingAs($pemilik)->get(route('pemilik.pertanian.index', ['search' => 'Bandung']));
+
+        $byName
+            ->assertOk()
+            ->assertSee('Kebun Kakao')
+            ->assertDontSee('Kebun Kakao Pemilik Lain')
+            ->assertDontSee('Kebun Sayur')
+            ->assertViewHas('ringkasan', fn (array $ringkasan): bool => $ringkasan['total_pertanian'] === 3);
+        $byLocation
+            ->assertOk()
+            ->assertSee('Kebun Sayur')
+            ->assertDontSee('Kebun Kakao')
+            ->assertDontSee('Kebun Teh')
+            ->assertViewHas('ringkasan', fn (array $ringkasan): bool => $ringkasan['total_pertanian'] === 3);
+    }
+
+    public function test_search_rejects_overlong_input(): void
+    {
+        $pemilik = User::factory()->pemilik()->create();
+
+        $response = $this->actingAs($pemilik)->get(route('pemilik.pertanian.index', [
+            'search' => str_repeat('a', 101),
+        ]));
+
+        $response->assertSessionHasErrors('search');
+    }
+
+    public function test_search_value_is_escaped_in_the_search_input(): void
+    {
+        $pemilik = User::factory()->pemilik()->create();
+
+        $response = $this->actingAs($pemilik)->get(route('pemilik.pertanian.index', [
+            'search' => '<script>alert(1)</script>',
+        ]));
+
+        $response
+            ->assertOk()
+            ->assertSee('value="&lt;script&gt;alert(1)&lt;/script&gt;"', false);
+    }
+
+    public function test_summary_counts_unique_approved_workers_and_excludes_mandors(): void
+    {
+        $pemilik = User::factory()->pemilik()->create();
+        $pertanianPertama = Pertanian::factory()->create(['pemilik_id' => $pemilik->id]);
+        $pertanianKedua = Pertanian::factory()->create(['pemilik_id' => $pemilik->id]);
+        $pertanianAsing = Pertanian::factory()->create();
+        $pekerja = User::factory()->pekerja()->create();
+        $mandor = User::factory()->mandor()->create();
+
+        foreach ([$pertanianPertama, $pertanianKedua] as $pertanian) {
+            Membership::factory()->create([
+                'pertanian_id' => $pertanian->id,
+                'user_id' => $pekerja->id,
+                'status' => 'disetujui',
+            ]);
+        }
+        Membership::factory()->create([
+            'pertanian_id' => $pertanianPertama->id,
+            'user_id' => $mandor->id,
+            'status' => 'disetujui',
+        ]);
+        Membership::factory()->create([
+            'pertanian_id' => $pertanianKedua->id,
+            'status' => 'menunggu',
+            'user_id' => User::factory()->pekerja()->create()->id,
+        ]);
+        Membership::factory()->create([
+            'pertanian_id' => $pertanianAsing->id,
+            'status' => 'disetujui',
+            'user_id' => User::factory()->pekerja()->create()->id,
+        ]);
+
+        $response = $this->actingAs($pemilik)->get(route('pemilik.pertanian.index'));
+
+        $response
+            ->assertOk()
+            ->assertViewHas('ringkasan', fn (array $ringkasan): bool => $ringkasan['total_pekerja'] === 1
+                && $ringkasan['lahan_aktif'] === 2)
+            ->assertViewHas('pertanians', fn ($pertanians): bool => $pertanians->getCollection()
+                ->every(fn (Pertanian $pertanian): bool => $pertanian->pekerja_count === 1));
+    }
+
     public function test_redirects_guests_to_login(): void
     {
         $response = $this->get(route('pemilik.pertanian.index'));
@@ -83,6 +190,7 @@ class PertanianControllerTest extends TestCase
             'nama_pertanian' => 'Kebun Baru',
             'lokasi' => 'Bandung',
             'satuan_luas' => 'meter_persegi',
+            'menerima_mandor' => false,
         ]);
     }
 
@@ -149,13 +257,16 @@ class PertanianControllerTest extends TestCase
         $pertanian = Pertanian::factory()->create([
             'pemilik_id' => $pemilik->id,
             'satuan_luas' => 'dekameter_persegi',
+            'menerima_mandor' => true,
         ]);
 
         $response = $this->actingAs($pemilik)->get(route('pemilik.pertanian.edit', $pertanian));
 
         $response
             ->assertOk()
-            ->assertSee('value="dekameter_persegi" selected', false);
+            ->assertSee('value="dekameter_persegi" selected', false)
+            ->assertSee('id="menerima_mandor"', false)
+            ->assertSee('id="menerima_mandor" name="menerima_mandor" type="checkbox" value="1" class="mt-1 rounded border-slate-300 text-green-600 shadow-sm focus:ring-green-600" checked', false);
     }
 
     public function test_updates_an_owned_farm_and_persists_the_change(): void
@@ -180,6 +291,58 @@ class PertanianControllerTest extends TestCase
         ]);
     }
 
+    public function test_owner_can_close_and_reopen_recruitment_without_changing_existing_memberships(): void
+    {
+        $pemilik = User::factory()->pemilik()->create();
+        $pertanian = Pertanian::factory()->create([
+            'pemilik_id' => $pemilik->id,
+            'menerima_mandor' => true,
+        ]);
+        $mandorAktif = Membership::factory()->create([
+            'pertanian_id' => $pertanian->id,
+            'status' => 'disetujui',
+        ]);
+        $pengajuanMenunggu = Membership::factory()->create([
+            'pertanian_id' => $pertanian->id,
+            'status' => 'menunggu',
+        ]);
+        $dataPertanian = [
+            'nama_pertanian' => $pertanian->nama_pertanian,
+            'lokasi' => $pertanian->lokasi,
+            'luas_lahan' => $pertanian->luas_lahan,
+            'satuan_luas' => $pertanian->satuan_luas,
+            'deskripsi' => $pertanian->deskripsi,
+        ];
+
+        $this->actingAs($pemilik)->put(route('pemilik.pertanian.update', $pertanian), [
+            ...$dataPertanian,
+            'menerima_mandor' => false,
+        ])->assertRedirect(route('pemilik.pertanian.index'));
+
+        $this->assertDatabaseHas('pertanians', [
+            'id' => $pertanian->id,
+            'menerima_mandor' => false,
+        ]);
+        $this->assertDatabaseHas('memberships', [
+            'id' => $mandorAktif->id,
+            'status' => 'disetujui',
+        ]);
+        $this->assertDatabaseHas('memberships', [
+            'id' => $pengajuanMenunggu->id,
+            'status' => 'menunggu',
+        ]);
+
+        $this->actingAs($pemilik)->put(route('pemilik.pertanian.update', $pertanian), [
+            ...$dataPertanian,
+            'menerima_mandor' => true,
+        ])->assertRedirect(route('pemilik.pertanian.index'));
+
+        $this->assertDatabaseHas('pertanians', [
+            'id' => $pertanian->id,
+            'menerima_mandor' => true,
+        ]);
+    }
+
     public function test_shows_the_selected_land_unit_with_equivalent_units(): void
     {
         $pemilik = User::factory()->pemilik()->create();
@@ -188,6 +351,7 @@ class PertanianControllerTest extends TestCase
             'nama_pertanian' => 'Kebun Satuan',
             'luas_lahan' => 2.5,
             'satuan_luas' => 'hektar',
+            'menerima_mandor' => true,
         ]);
 
         $response = $this->actingAs($pemilik)->get(route('pemilik.pertanian.show', $pertanian));
@@ -196,7 +360,11 @@ class PertanianControllerTest extends TestCase
             ->assertOk()
             ->assertSee('2,50 ha')
             ->assertSee('25.000,00 m²')
-            ->assertSee('250,00 dam²');
+            ->assertSee('250,00 dam²')
+            ->assertSee('Lowongan Mandor')
+            ->assertSee('Dibuka')
+            ->assertSee(route('pemilik.tanaman.index', ['pertanian_id' => $pertanian->id]), false)
+            ->assertSee(route('pemilik.budidaya.index', ['pertanian_id' => $pertanian->id]), false);
     }
 
     public function test_summarises_total_land_area_across_different_units(): void
@@ -262,6 +430,24 @@ class PertanianControllerTest extends TestCase
             ->assertSessionHas('error', fn (string $message): bool => str_contains($message, 'anggota')
                 && str_contains($message, 'tanaman'));
         $this->assertDatabaseHas('pertanians', ['id' => $pertanian->id]);
+    }
+
+    public function test_blocks_deleting_a_farm_that_has_an_empty_plot(): void
+    {
+        $pemilik = User::factory()->pemilik()->create();
+        $pertanian = Pertanian::factory()->create(['pemilik_id' => $pemilik->id]);
+        $lahan = Lahan::create([
+            'pertanian_id' => $pertanian->id,
+            'kode_lahan' => 'A-01',
+        ]);
+
+        $response = $this->actingAs($pemilik)->delete(route('pemilik.pertanian.destroy', $pertanian));
+
+        $response
+            ->assertRedirect(route('pemilik.pertanian.index'))
+            ->assertSessionHas('error', fn (string $message): bool => str_contains($message, 'petak lahan'));
+        $this->assertDatabaseHas('pertanians', ['id' => $pertanian->id]);
+        $this->assertDatabaseHas('lahans', ['id' => $lahan->id]);
     }
 
     public function test_returns_404_when_deleting_a_farm_owned_by_another_pemilik(): void

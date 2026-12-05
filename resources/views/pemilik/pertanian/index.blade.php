@@ -13,7 +13,7 @@
                     <p class="mt-2 text-xl sm:text-2xl font-semibold text-gray-900 break-words">{{ $ringkasan['total_pertanian'] }}</p>
                 </div>
                 <div class="bg-white overflow-hidden shadow-sm rounded-2xl ring-1 ring-slate-100 p-4 sm:p-6 min-w-0">
-                    <p class="text-sm font-medium text-gray-500">{{ __('Lahan Aktif') }}</p>
+                    <p class="text-sm font-medium text-gray-500">{{ __('Pertanian dengan Anggota Aktif') }}</p>
                     <p class="mt-2 text-xl sm:text-2xl font-semibold text-gray-900 break-words">{{ $ringkasan['lahan_aktif'] }}</p>
                 </div>
                 <div class="bg-white overflow-hidden shadow-sm rounded-2xl ring-1 ring-slate-100 p-4 sm:p-6 min-w-0">
@@ -22,14 +22,28 @@
                     <p class="mt-1 text-xs text-gray-500">{{ number_format($ringkasan['total_luas_meter_persegi'], 0, ',', '.') }} m²</p>
                 </div>
                 <div class="bg-white overflow-hidden shadow-sm rounded-2xl ring-1 ring-slate-100 p-4 sm:p-6 min-w-0">
-                    <p class="text-sm font-medium text-gray-500">{{ __('Total Pekerja') }}</p>
+                    <p class="text-sm font-medium text-gray-500">{{ __('Pekerja Aktif (Unik)') }}</p>
                     <p class="mt-2 text-xl sm:text-2xl font-semibold text-gray-900 break-words">{{ $ringkasan['total_pekerja'] }}</p>
                 </div>
             </div>
 
             <div class="bg-white overflow-hidden shadow-sm rounded-2xl ring-1 ring-slate-100">
                 <div class="p-4 sm:p-6 text-gray-900 flex flex-col gap-6">
-                    <div class="flex flex-wrap justify-end gap-3">
+                    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                        <form method="GET" action="{{ route('pemilik.pertanian.index') }}" class="flex flex-col gap-3 sm:w-full sm:max-w-2xl sm:flex-row sm:items-end">
+                            <div class="min-w-0 flex-1">
+                                <x-input-label for="search" :value="__('Cari pertanian')" />
+                                <x-text-input id="search" name="search" type="search" maxlength="100" class="mt-1 block w-full" :value="$search" :placeholder="__('Nama atau lokasi')" />
+                            </div>
+                            <div class="flex flex-wrap gap-3">
+                                <x-primary-button>{{ __('Cari') }}</x-primary-button>
+                                @if ($search !== '')
+                                    <a href="{{ route('pemilik.pertanian.index') }}" class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50">
+                                        {{ __('Atur Ulang') }}
+                                    </a>
+                                @endif
+                            </div>
+                        </form>
                         <a href="{{ route('pemilik.pertanian.create') }}" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#2e7d32] border border-transparent rounded-xl font-semibold text-sm text-white shadow-sm hover:bg-[#1b5e20] focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-2 transition ease-in-out duration-150">
                             {{ __('Tambah Pertanian') }}
                         </a>
@@ -42,6 +56,7 @@
                                     <th scope="col" class="px-4 sm:px-6 py-3.5 text-left text-sm font-semibold text-slate-800 whitespace-nowrap">{{ __('Nama Pertanian') }}</th>
                                     <th scope="col" class="px-4 sm:px-6 py-3.5 text-left text-sm font-semibold text-slate-800 whitespace-nowrap">{{ __('Lokasi') }}</th>
                                     <th scope="col" class="px-4 sm:px-6 py-3.5 text-left text-sm font-semibold text-slate-800 whitespace-nowrap">{{ __('Luas Lahan') }}</th>
+                                    <th scope="col" class="px-4 sm:px-6 py-3.5 text-left text-sm font-semibold text-slate-800 whitespace-nowrap">{{ __('Lowongan Mandor') }}</th>
                                     <th scope="col" class="px-4 sm:px-6 py-3.5 text-left text-sm font-semibold text-slate-800 whitespace-nowrap">{{ __('Pekerja') }}</th>
                                     <th scope="col" class="px-4 sm:px-6 py-3.5 text-left text-sm font-semibold text-slate-800 whitespace-nowrap">{{ __('Aksi') }}</th>
                                 </tr>
@@ -54,6 +69,13 @@
                                         </td>
                                         <td class="px-4 sm:px-6 py-3 sm:py-4 text-sm text-gray-500">{{ $pertanian->lokasi }}</td>
                                         <td class="px-4 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-sm text-gray-500">{{ $pertanian->luasLahanTerformat() }}</td>
+                                        <td class="px-4 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-sm">
+                                            @if ($pertanian->menerima_mandor)
+                                                <span class="rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-700">{{ __('Dibuka') }}</span>
+                                            @else
+                                                <span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">{{ __('Ditutup') }}</span>
+                                            @endif
+                                        </td>
                                         <td class="px-4 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-sm text-gray-500">{{ $pertanian->pekerja_count }}</td>
                                         <td class="px-4 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-sm font-medium">
                                             <div class="flex items-center gap-3">
@@ -69,8 +91,8 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="5" class="px-4 sm:px-6 py-3 sm:py-4 text-center text-sm text-gray-500">
-                                            {{ __('Belum ada data pertanian.') }}
+                                        <td colspan="6" class="px-4 sm:px-6 py-3 sm:py-4 text-center text-sm text-gray-500">
+                                            {{ $search !== '' ? __('Tidak ada pertanian yang sesuai dengan pencarian.') : __('Belum ada data pertanian.') }}
                                         </td>
                                     </tr>
                                 @endforelse

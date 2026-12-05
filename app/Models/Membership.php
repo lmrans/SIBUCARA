@@ -20,9 +20,20 @@ class Membership extends Model
         'diputus' => 'Diputus',
     ];
 
+    /**
+     * @var array<string, string>
+     */
+    public const GENDERS = [
+        'laki_laki' => 'Laki-laki',
+        'perempuan' => 'Perempuan',
+        'lainnya' => 'Lainnya',
+    ];
+
     protected $fillable = [
         'pertanian_id',
         'user_id',
+        'gender',
+        'usia',
         'no_hp',
         'foto',
         'riwayat_pendidikan',
@@ -40,6 +51,8 @@ class Membership extends Model
         return [
             'tanggal_pengajuan' => 'date',
             'tanggal_verifikasi' => 'date',
+            'dilihat_pemilik_pada' => 'datetime',
+            'usia' => 'integer',
         ];
     }
 

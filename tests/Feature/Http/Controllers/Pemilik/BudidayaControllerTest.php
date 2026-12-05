@@ -150,6 +150,86 @@ class BudidayaControllerTest extends TestCase
         ]);
     }
 
+    public function test_create_form_distinguishes_plants_with_the_same_name_by_type_farm_and_plot(): void
+    {
+        $pemilik = User::factory()->pemilik()->create();
+        $pertanianUtara = Pertanian::factory()->create([
+            'pemilik_id' => $pemilik->id,
+            'nama_pertanian' => 'Kebun Utara',
+        ]);
+        $pertanianSelatan = Pertanian::factory()->create([
+            'pemilik_id' => $pemilik->id,
+            'nama_pertanian' => 'Kebun Selatan',
+        ]);
+        $lahanUtara = Lahan::create([
+            'pertanian_id' => $pertanianUtara->id,
+            'kode_lahan' => 'A-01',
+        ]);
+        $lahanSelatan = Lahan::create([
+            'pertanian_id' => $pertanianSelatan->id,
+            'kode_lahan' => 'B-03',
+        ]);
+        Tanaman::factory()->create([
+            'pertanian_id' => $pertanianUtara->id,
+            'lahan_id' => $lahanUtara->id,
+            'nama_tanaman' => 'Cabai Rawit',
+            'jenis' => 'Rawit Merah',
+            'tanggal_tanam' => '2026-10-01',
+            'tahap_pertumbuhan' => 'berbuah',
+            'kondisi_tanaman' => 'Buah mulai matang.',
+        ]);
+        Tanaman::factory()->create([
+            'pertanian_id' => $pertanianSelatan->id,
+            'lahan_id' => $lahanSelatan->id,
+            'nama_tanaman' => 'Cabai Rawit',
+            'jenis' => 'Rawit Hijau',
+        ]);
+        Tanaman::factory()->create([
+            'nama_tanaman' => 'Cabai Rawit',
+            'jenis' => 'Rawit Milik Orang Lain',
+        ]);
+
+        $response = $this->actingAs($pemilik)->get(route('pemilik.budidaya.create'));
+
+        $response
+            ->assertOk()
+            ->assertSee('Cabai Rawit (Rawit Merah) - Kebun Utara')
+            ->assertSee('Lahan A-01')
+            ->assertSee('Cabai Rawit (Rawit Hijau) - Kebun Selatan')
+            ->assertSee('Lahan B-03')
+            ->assertDontSee('Rawit Milik Orang Lain')
+            ->assertSee('detailTanaman[tanamanId].jenis', false)
+            ->assertSee('Informasi tanaman akan tampil di sini setelah Anda memilih tanaman.');
+    }
+
+    public function test_edit_form_keeps_the_existing_plant_selected_and_displays_its_details(): void
+    {
+        $pemilik = User::factory()->pemilik()->create();
+        $pertanian = Pertanian::factory()->create([
+            'pemilik_id' => $pemilik->id,
+            'nama_pertanian' => 'Kebun Kakao',
+        ]);
+        $lahan = Lahan::create([
+            'pertanian_id' => $pertanian->id,
+            'kode_lahan' => 'C-02',
+        ]);
+        $tanaman = Tanaman::factory()->create([
+            'pertanian_id' => $pertanian->id,
+            'lahan_id' => $lahan->id,
+            'nama_tanaman' => 'Cabai Rawit',
+            'jenis' => 'Rawit Lokal',
+        ]);
+        $kegiatan = KegiatanBudidaya::factory()->create(['tanaman_id' => $tanaman->id]);
+
+        $response = $this->actingAs($pemilik)->get(route('pemilik.budidaya.edit', $kegiatan));
+
+        $response
+            ->assertOk()
+            ->assertSee('value="'.$tanaman->id.'" selected', false)
+            ->assertSee('Cabai Rawit (Rawit Lokal) - Kebun Kakao')
+            ->assertSee('Lahan C-02');
+    }
+
     public function test_rejects_an_activity_for_a_plant_owned_by_another_pemilik(): void
     {
         $pemilik = User::factory()->pemilik()->create();

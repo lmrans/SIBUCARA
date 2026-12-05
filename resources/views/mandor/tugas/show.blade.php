@@ -61,7 +61,9 @@
                     <div class="p-4 sm:p-6 text-gray-900 flex flex-col gap-4">
                         <div>
                             <h3 class="text-sm font-semibold text-gray-900">{{ __('Jadwal Pelaksanaan') }}</h3>
-                            <p class="mt-1 text-sm text-slate-500">{{ __('Jadwal diatur bersama tugas; tanggal pelaksanaan bukan tenggat khusus tugas.') }}</p>
+                            @if ($batasWaktu = $tugas->batasWaktuPenyelesaian())
+                                <p class="mt-1 text-sm text-slate-600">{{ __('Batas penilaian penyelesaian mengikuti akhir jadwal terakhir') }} <strong>{{ $batasWaktu->format('d/m/Y H:i') }}</strong></p>
+                            @endif
                         </div>
                         <div class="flex flex-col gap-3">
                             @forelse ($tugas->jadwalPekerjaans as $jadwal)

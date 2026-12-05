@@ -23,6 +23,7 @@ class PasswordResetTest extends TestCase
 
     public function test_halaman_lupa_password_menampilkan_petunjuk_log_saat_mailer_log(): void
     {
+        $this->app->detectEnvironment(fn (): string => 'local');
         config()->set('mail.default', 'log');
 
         $this->get('/forgot-password')
@@ -32,7 +33,18 @@ class PasswordResetTest extends TestCase
 
     public function test_halaman_lupa_password_tidak_menampilkan_petunjuk_log_saat_mailer_smtp(): void
     {
+        $this->app->detectEnvironment(fn (): string => 'local');
         config()->set('mail.default', 'smtp');
+
+        $this->get('/forgot-password')
+            ->assertOk()
+            ->assertDontSee('storage/logs/laravel.log');
+    }
+
+    public function test_halaman_lupa_password_menyembunyikan_petunjuk_log_di_produksi(): void
+    {
+        $this->app->detectEnvironment(fn (): string => 'production');
+        config()->set('mail.default', 'log');
 
         $this->get('/forgot-password')
             ->assertOk()

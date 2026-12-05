@@ -29,7 +29,7 @@
 
     $route = fn (string $name) => Route::has($name) ? route($name) : null;
     $aksiCepat = collect([
-        ['Tambah Lahan', 'Buat data pertanian', 'fa-plus', 'pemilik.pertanian.create'],
+        ['Tambah Pertanian', 'Buat data pertanian', 'fa-plus', 'pemilik.pertanian.create'],
         ['Tambah Tanaman', 'Kelola tanaman', 'fa-seedling', 'pemilik.tanaman.create'],
         ['Pantau Jadwal', 'Lihat jadwal dari tugas', 'fa-calendar-days', 'pemilik.jadwal.index'],
         ['Catat Panen', 'Tambahkan hasil panen', 'fa-wheat-awn', 'pemilik.panen.create'],
@@ -62,8 +62,8 @@
 
         <!-- Statistik utama -->
         <div class="grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-4">
-            <x-dash.stat-card :label="__('Total Lahan')" :value="$num($r['total_pertanian'] ?? 0)" icon="fa-map-location-dot"
-                :note="$num($r['lahan_aktif'] ?? 0).' '.__('lahan aktif')" :href="$route('pemilik.pertanian.index')" />
+            <x-dash.stat-card :label="__('Total Pertanian')" :value="$num($r['total_pertanian'] ?? 0)" icon="fa-map-location-dot"
+                :note="$num($r['lahan_aktif'] ?? 0).' '.__('pertanian dengan anggota aktif')" :href="$route('pemilik.pertanian.index')" />
             <x-dash.stat-card :label="__('Tanaman Aktif')" :value="$num($r['total_tanaman'] ?? 0)" icon="fa-seedling"
                 :note="__('Sedang dibudidayakan')" :href="$route('pemilik.tanaman.index')" />
             <x-dash.stat-card :label="__('Kegiatan Budidaya')" :value="$num($r['total_kegiatan'] ?? 0)" icon="fa-list-check"
@@ -74,7 +74,7 @@
 
         <!-- Pertanian saya + Aksi cepat -->
         <div class="grid grid-cols-1 gap-5 sm:gap-6 xl:grid-cols-5">
-            <x-dash.panel class="xl:col-span-3" :title="__('Pertanian Saya')" :subtitle="__('Daftar lahan yang sedang dikelola')"
+            <x-dash.panel class="xl:col-span-3" :title="__('Pertanian Saya')" :subtitle="__('Daftar pertanian yang sedang dikelola')"
                 :action-label="__('Lihat Semua')" :action-href="$route('pemilik.pertanian.index')">
                 @if ($pertanianList && $pertanianList->isNotEmpty())
                     <ul class="flex flex-col divide-y divide-slate-100">
@@ -105,15 +105,15 @@
                 @else
                     <div class="grid flex-1 grid-cols-2 gap-3">
                         <div class="rounded-xl bg-slate-50 p-4">
-                            <p class="text-xs text-slate-500">{{ __('Total lahan') }}</p>
+                            <p class="text-xs text-slate-500">{{ __('Total pertanian') }}</p>
                             <p class="mt-1 text-xl font-bold text-slate-900">{{ $num($r['total_pertanian'] ?? 0) }}</p>
                         </div>
                         <div class="rounded-xl bg-green-50 p-4">
-                            <p class="text-xs text-[#2e7d32]">{{ __('Lahan aktif') }}</p>
+                            <p class="text-xs text-[#2e7d32]">{{ __('Pertanian dengan anggota aktif') }}</p>
                             <p class="mt-1 text-xl font-bold text-[#1b5e20]">{{ $num($r['lahan_aktif'] ?? 0) }}</p>
                         </div>
                         <div class="rounded-xl bg-slate-50 p-4">
-                            <p class="text-xs text-slate-500">{{ __('Pekerja terdaftar') }}</p>
+                            <p class="text-xs text-slate-500">{{ __('Pekerja aktif (unik)') }}</p>
                             <p class="mt-1 text-xl font-bold text-slate-900">{{ $num($r['total_pekerja'] ?? 0) }}</p>
                         </div>
                         <div class="rounded-xl bg-slate-50 p-4">

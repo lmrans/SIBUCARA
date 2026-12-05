@@ -51,13 +51,25 @@ class DashboardControllerTest extends TestCase
 
         $pemilik = User::factory()->pemilik()->create();
         $pertanian = Pertanian::factory()->create(['pemilik_id' => $pemilik->id]);
+        $pekerja = User::factory()->pekerja()->create();
         Membership::factory()->create([
             'pertanian_id' => $pertanian->id,
+            'user_id' => $pekerja->id,
             'status' => 'disetujui',
         ]);
         Membership::factory()->create([
             'pertanian_id' => $pertanian->id,
             'status' => 'menunggu',
+        ]);
+        $pertanianKedua = Pertanian::factory()->create(['pemilik_id' => $pemilik->id]);
+        Membership::factory()->create([
+            'pertanian_id' => $pertanianKedua->id,
+            'user_id' => $pekerja->id,
+            'status' => 'disetujui',
+        ]);
+        Membership::factory()->create([
+            'pertanian_id' => $pertanianKedua->id,
+            'status' => 'disetujui',
         ]);
         $tanaman = Tanaman::factory()->create(['pertanian_id' => $pertanian->id]);
         $kegiatan = KegiatanBudidaya::factory()->create(['tanaman_id' => $tanaman->id]);
@@ -91,8 +103,12 @@ class DashboardControllerTest extends TestCase
 
         $response
             ->assertOk()
-            ->assertViewHas('ringkasan', fn (array $ringkasan): bool => $ringkasan['total_pertanian'] === 1
-                && $ringkasan['lahan_aktif'] === 1
+            ->assertSee('Total Pertanian')
+            ->assertSee('Pertanian dengan anggota aktif')
+            ->assertSee('Pekerja aktif (unik)')
+            ->assertSee('Tambah Pertanian')
+            ->assertViewHas('ringkasan', fn (array $ringkasan): bool => $ringkasan['total_pertanian'] === 2
+                && $ringkasan['lahan_aktif'] === 2
                 && $ringkasan['total_pekerja'] === 1
                 && $ringkasan['total_tanaman'] === 1
                 && $ringkasan['total_tugas'] === 1
@@ -130,6 +146,9 @@ class DashboardControllerTest extends TestCase
 
         $response
             ->assertOk()
+            ->assertSee('Total Pertanian')
+            ->assertSee('Tambah Pertanian')
+            ->assertSee('Pekerja aktif (unik)')
             ->assertSee('28°C')
             ->assertSee('78%')
             ->assertSee('2.4 mm')

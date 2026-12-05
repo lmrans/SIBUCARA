@@ -17,33 +17,7 @@
 
     $sections = [];
 
-    if ($user->isPemilik()) {
-        $sections = [
-            'Menu Utama' => [
-                $link('Dashboard', 'dashboard', 'fa-house', 'dashboard'),
-                $link('Pertanian', 'pemilik.pertanian.index', 'fa-leaf'),
-                $link('Tanaman', 'pemilik.tanaman.index', 'fa-seedling'),
-                $link('Budidaya', 'pemilik.budidaya.index', 'fa-tractor'),
-                $link('Tugas', 'pemilik.monitoring-pekerjaan.index', 'fa-list-check', 'pemilik.monitoring-pekerjaan.*|pemilik.tugas.*'),
-                $link('Jadwal', 'pemilik.jadwal.index', 'fa-calendar-days'),
-                $link('Stok', 'pemilik.stok.index', 'fa-boxes-stacked'),
-                $link('Panen', 'pemilik.panen.index', 'fa-basket-shopping'),
-                $link('Penjualan', 'pemilik.penjualan.index', 'fa-cart-shopping'),
-                $link('Keuangan', 'pemilik.keuangan.index', 'fa-wallet'),
-                $link('Info Keuangan', 'pemilik.informasi-keuangan.index', 'fa-chart-line'),
-                $link('Laporan Kerja', 'pemilik.laporan.index', 'fa-file-lines'),
-                $link('Laporan Pertanian', 'pemilik.laporan-pertanian.index', 'fa-chart-simple'),
-            ],
-            'Keanggotaan' => [
-                $link('Pengguna', 'pemilik.pengguna.index', 'fa-users'),
-                $link('Pengajuan Mandor', 'pemilik.pengajuan-mandor.index', 'fa-user-clock'),
-            ],
-            'Sistem' => [
-                $link('Cuaca', 'pemilik.cuaca.index', 'fa-cloud-sun'),
-                $link('Notifikasi', 'pemilik.notifikasi.index', 'fa-bell'),
-            ],
-        ];
-    } elseif ($user->isMandor()) {
+    if ($user->isMandor()) {
         $sections = [
             'Menu Utama' => [
                 $link('Dashboard', 'dashboard', 'fa-house', 'dashboard'),
@@ -51,6 +25,7 @@
                 $link('Tugas', 'mandor.tugas.index', 'fa-clipboard-check'),
                 $link('Jadwal', 'mandor.jadwal.index', 'fa-calendar-days'),
                 $link('Monitoring', 'mandor.monitoring-pekerjaan.index', 'fa-chart-pie'),
+                $link('Lowongan Pekerja', 'mandor.lowongan-pekerja.index', 'fa-user-plus'),
                 $link('Pekerja', 'mandor.verifikasi-pekerja.index', 'fa-users'),
                 $link('Stok', 'mandor.stok.index', 'fa-box'),
                 $link('Panen', 'mandor.panen.index', 'fa-basket-shopping'),

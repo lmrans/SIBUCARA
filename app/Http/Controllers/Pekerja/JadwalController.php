@@ -18,6 +18,7 @@ class JadwalController extends Controller
         return JadwalPekerjaan::query()
             ->whereHas('tugas', fn ($query) => $query
                 ->where('ditugaskan_ke', $request->user()->id)
+                ->whereIn('status', ['terjadwal', 'berlangsung'])
                 ->whereHas('budidaya.tanaman.pertanian.memberships', fn ($memberQuery) => $memberQuery
                     ->where('user_id', $request->user()->id)
                     ->where('status', 'disetujui')));

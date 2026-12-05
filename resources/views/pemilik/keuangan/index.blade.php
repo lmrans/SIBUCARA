@@ -53,12 +53,16 @@
                                         <td class="px-4 sm:px-6 py-3 sm:py-4 whitespace-nowrap text-sm font-medium">
                                             <div class="flex items-center gap-3">
                                                 <a href="{{ route('pemilik.keuangan.show', $transaksi) }}" class="text-green-700 hover:text-green-900">{{ __('Detail') }}</a>
-                                                <a href="{{ route('pemilik.keuangan.edit', $transaksi) }}" class="text-green-700 hover:text-green-900">{{ __('Edit') }}</a>
-                                                <form method="POST" action="{{ route('pemilik.keuangan.destroy', $transaksi) }}" onsubmit="return confirm('{{ __('Yakin ingin menghapus transaksi ini?') }}');">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="text-red-600 hover:text-red-900">{{ __('Hapus') }}</button>
-                                                </form>
+                                                @if ($transaksi->penjualan_id)
+                                                    <a href="{{ route('pemilik.penjualan.show', $transaksi->penjualan_id) }}" class="text-green-700 hover:underline">{{ __('Lihat penjualan') }}</a>
+                                                @else
+                                                    <a href="{{ route('pemilik.keuangan.edit', $transaksi) }}" class="text-green-700 hover:text-green-900">{{ __('Edit') }}</a>
+                                                    <form method="POST" action="{{ route('pemilik.keuangan.destroy', $transaksi) }}" onsubmit="return confirm('{{ __('Yakin ingin menghapus transaksi ini?') }}');">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="text-red-600 hover:text-red-900">{{ __('Hapus') }}</button>
+                                                    </form>
+                                                @endif
                                             </div>
                                         </td>
                                     </tr>

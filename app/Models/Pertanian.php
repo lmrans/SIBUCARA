@@ -43,12 +43,22 @@ class Pertanian extends Model
         'luas_lahan',
         'satuan_luas',
         'deskripsi',
+        'menerima_mandor',
+        'menerima_pekerja',
+        'kuota_pekerja',
+        'usia_pekerja_min',
+        'usia_pekerja_max',
     ];
 
     protected function casts(): array
     {
         return [
             'luas_lahan' => 'decimal:2',
+            'menerima_mandor' => 'boolean',
+            'menerima_pekerja' => 'boolean',
+            'kuota_pekerja' => 'integer',
+            'usia_pekerja_min' => 'integer',
+            'usia_pekerja_max' => 'integer',
         ];
     }
 

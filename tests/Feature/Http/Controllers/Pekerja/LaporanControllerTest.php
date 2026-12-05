@@ -98,6 +98,23 @@ class LaporanControllerTest extends TestCase
             ->assertDontSee('Tugas orang lain');
     }
 
+    public function test_create_tidak_menawarkan_tugas_yang_laporannya_sudah_dikirim(): void
+    {
+        [$pekerja, $tugas] = $this->pekerjaDanTugas();
+        LaporanPekerjaan::factory()->create([
+            'tugas_id' => $tugas->id,
+            'pekerja_id' => $pekerja->id,
+            'status_validasi' => 'menunggu',
+        ]);
+
+        $response = $this->actingAs($pekerja)->get(route('pekerja.laporan.create'));
+
+        $response
+            ->assertOk()
+            ->assertDontSee($tugas->judul_tugas)
+            ->assertSee('Belum ada tugas yang dapat dikirimi laporan.');
+    }
+
     public function test_menyimpan_laporan_beserta_bukti_pekerjaan(): void
     {
         Storage::fake('public');
@@ -151,6 +168,57 @@ class LaporanControllerTest extends TestCase
             'deskripsi' => 'Laporan tanpa bukti',
         ]);
         $this->assertDatabaseCount('bukti_pekerjaans', 0);
+    }
+
+    public function test_pekerja_dapat_memperbaiki_dan_mengirim_ulang_laporan_revisi(): void
+    {
+        Storage::fake('public');
+        [$pekerja, $tugas] = $this->pekerjaDanTugas();
+        $mandor = User::factory()->mandor()->create();
+        $laporan = LaporanPekerjaan::factory()->create([
+            'tugas_id' => $tugas->id,
+            'pekerja_id' => $pekerja->id,
+            'deskripsi' => 'Laporan awal',
+            'status_validasi' => 'revisi',
+            'catatan_validasi' => 'Tambahkan foto hasil pemupukan.',
+            'divalidasi_oleh' => $mandor->id,
+            'tanggal_validasi' => '2026-12-01',
+        ]);
+        $buktiLama = BuktiPekerjaan::factory()->create([
+            'laporan_id' => $laporan->id,
+            'path_file' => 'bukti-pekerjaan/bukti-lama.jpg',
+        ]);
+
+        $response = $this->actingAs($pekerja)->put(route('pekerja.laporan.update', $laporan), [
+            'tugas_id' => $tugas->id,
+            'tanggal_laporan' => '2026-12-03',
+            'deskripsi' => 'Laporan sudah diperbaiki',
+            'bukti' => [
+                UploadedFile::fake()->create('bukti-baru.jpg', 10, 'image/jpeg'),
+            ],
+        ]);
+
+        $response->assertRedirect(route('pekerja.laporan.show', $laporan));
+        $this->assertDatabaseHas('laporan_pekerjaans', [
+            'id' => $laporan->id,
+            'status_validasi' => 'menunggu',
+            'deskripsi' => 'Laporan sudah diperbaiki',
+            'catatan_validasi' => null,
+            'divalidasi_oleh' => null,
+            'tanggal_validasi' => null,
+        ]);
+        $this->assertDatabaseHas('bukti_pekerjaans', [
+            'id' => $buktiLama->id,
+            'laporan_id' => $laporan->id,
+            'ditambahkan_saat_revisi' => false,
+        ]);
+        $this->assertDatabaseHas('bukti_pekerjaans', [
+            'laporan_id' => $laporan->id,
+            'nama_file' => 'bukti-baru.jpg',
+            'ditambahkan_saat_revisi' => true,
+        ]);
+        Storage::disk('public')->assertExists($laporan->buktiPekerjaans()->latest('id')->firstOrFail()->path_file);
+        $this->get(route('pekerja.laporan.show', $laporan))->assertOk()->assertSee('Ditambahkan saat revisi');
     }
 
     public function test_menolak_payload_kosong(): void
@@ -234,17 +302,18 @@ class LaporanControllerTest extends TestCase
         $response->assertNotFound();
     }
 
-    public function test_pekerja_tidak_dapat_memvalidasi_atau_mengubah_laporan(): void
+    public function test_pekerja_hanya_mendapat_route_edit_dan_update_untuk_revisi(): void
     {
         $routeNames = [
-            'pekerja.laporan.edit',
-            'pekerja.laporan.update',
             'pekerja.laporan.destroy',
         ];
 
         foreach ($routeNames as $routeName) {
             $this->assertFalse(Route::has($routeName), $routeName.' tidak boleh tersedia untuk Pekerja.');
         }
+
+        $this->assertTrue(Route::has('pekerja.laporan.edit'));
+        $this->assertTrue(Route::has('pekerja.laporan.update'));
     }
 
     /**

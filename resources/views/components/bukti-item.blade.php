@@ -25,6 +25,9 @@
     <div class="min-w-0 flex-1">
         <p class="truncate font-medium" title="{{ $bukti->nama_file }}">{{ $bukti->nama_file ?: __('Tanpa nama') }}</p>
         <p class="text-xs text-gray-500">{{ $bukti->tipe_file ?: '-' }}</p>
+        @if ($bukti->ditambahkan_saat_revisi)
+            <p class="mt-1 text-xs font-medium text-amber-800">{{ __('Ditambahkan saat revisi') }}</p>
+        @endif
     </div>
 
     @if ($url)

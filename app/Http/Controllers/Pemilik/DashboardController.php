@@ -43,7 +43,9 @@ class DashboardController extends Controller
                 ->count(),
             'total_pekerja' => Membership::whereIn('pertanian_id', $pertanianIds)
                 ->where('status', 'disetujui')
-                ->count(),
+                ->whereHas('user', fn ($query) => $query->where('role', 'pekerja'))
+                ->distinct()
+                ->count('user_id'),
             'total_tanaman' => Tanaman::whereIn('pertanian_id', $pertanianIds)
                 ->where('status', 'aktif')
                 ->count(),

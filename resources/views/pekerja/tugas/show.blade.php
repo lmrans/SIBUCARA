@@ -26,7 +26,18 @@
                         </div>
                         <div>
                             <dt class="text-sm font-medium text-gray-500">{{ __('Status') }}</dt>
-                            <dd class="mt-1 text-sm text-gray-900">{{ $statusLabels[$tugas->status] ?? $tugas->status }}</dd>
+                            <dd class="mt-1 flex flex-col items-start gap-2 text-sm text-gray-900">
+                                <span>{{ $statusLabels[$tugas->status] ?? $tugas->status }}</span>
+                                @if ($tugas->isSelesaiTerlambat())
+                                    <span class="inline-flex items-center gap-1 rounded-full border border-yellow-200 bg-yellow-100 px-2.5 py-1 text-xs font-semibold text-yellow-800">
+                                        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>{{ __('Terlambat Diselesaikan') }}
+                                    </span>
+                                @elseif ($tugas->isSelesaiTepatWaktu())
+                                    <span class="inline-flex items-center gap-1 rounded-full border border-green-200 bg-green-100 px-2.5 py-1 text-xs font-semibold text-green-800">
+                                        <i class="fa-solid fa-circle-check" aria-hidden="true"></i>{{ __('Selesai Tepat Waktu') }}
+                                    </span>
+                                @endif
+                            </dd>
                         </div>
                         <div class="sm:col-span-2">
                             <dt class="text-sm font-medium text-gray-500">{{ __('Deskripsi') }}</dt>
@@ -36,40 +47,55 @@
                 </div>
             </div>
 
-            <div class="bg-white overflow-hidden shadow-sm rounded-2xl ring-1 ring-slate-100">
-                <div class="p-4 sm:p-6 text-gray-900">
-                    <form method="POST" action="{{ route('pekerja.tugas.status', $tugas) }}" class="flex flex-col gap-6">
-                        @csrf
-                        @method('PUT')
-
-                        <div>
-                            <x-input-label for="status" :value="__('Perbarui Status Pekerjaan')" />
-                            <select id="status" name="status" class="mt-1 block w-full sm:max-w-sm border-slate-200 focus:border-green-600 focus:ring-green-600 rounded-xl shadow-sm" required>
-                                @unless (in_array(old('status', $tugas->status), ['berlangsung', 'selesai'], true))
-                                    <option value="" disabled selected>{{ __('Pilih status') }} ({{ __('saat ini') }}: {{ $statusLabels[$tugas->status] ?? $tugas->status }})</option>
-                                @endunless
-                                <option value="berlangsung" {{ old('status', $tugas->status) === 'berlangsung' ? 'selected' : '' }}>{{ $statusLabels['berlangsung'] }}</option>
-                                <option value="selesai" {{ old('status', $tugas->status) === 'selesai' ? 'selected' : '' }}>{{ $statusLabels['selesai'] }}</option>
-                            </select>
-                            <x-input-error :messages="$errors->get('status')" class="mt-2" />
+            <div class="rounded-2xl border border-slate-100 bg-white shadow-sm">
+                <div class="p-4 sm:p-6">
+                    @if ($tugas->status === 'ditutup')
+                        <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">
+                            <p class="font-semibold">{{ __('Tugas ditutup setelah laporan ditolak final') }}</p>
+                            <p class="mt-1">{{ __('Buka laporan untuk membaca catatan Mandor. Tunggu tugas baru jika pekerjaan perlu diulang.') }}</p>
                         </div>
-
-                        <div class="flex flex-wrap items-center gap-3">
-                            <x-primary-button>{{ __('Simpan Status') }}</x-primary-button>
-                            <a href="{{ route('pekerja.tugas.index') }}" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-sm text-slate-700 shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-2 transition ease-in-out duration-150">
-                                {{ __('Kembali') }}
-                            </a>
+                    @elseif ($tugas->laporanPekerjaans->contains('status_validasi', 'disetujui'))
+                        <div class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-900">
+                            <p class="font-semibold">{{ __('Laporan diterima oleh mandor') }}</p>
+                            <p class="mt-1">{{ __('Tugas ini selesai dan tidak lagi ditampilkan pada daftar tugas aktif.') }}</p>
                         </div>
-                    </form>
+                    @else
+                        <form method="POST" action="{{ route('pekerja.tugas.status', $tugas) }}" class="flex flex-col gap-6">
+                            @csrf
+                            @method('PUT')
+
+                            <div>
+                                <x-input-label for="status" :value="__('Perbarui Status Pekerjaan')" />
+                                <select id="status" name="status" class="mt-1 block w-full rounded-xl border-slate-200 shadow-sm focus:border-green-600 focus:ring-green-600 sm:max-w-sm" required>
+                                    @unless (in_array(old('status', $tugas->status), ['berlangsung', 'selesai'], true))
+                                        <option value="" disabled selected>{{ __('Pilih status') }} ({{ __('saat ini') }}: {{ $statusLabels[$tugas->status] ?? $tugas->status }})</option>
+                                    @endunless
+                                    <option value="berlangsung" @selected(old('status', $tugas->status) === 'berlangsung')>{{ $statusLabels['berlangsung'] }}</option>
+                                    <option value="selesai" @selected(old('status', $tugas->status) === 'selesai')>{{ $statusLabels['selesai'] }}</option>
+                                </select>
+                                <x-input-error :messages="$errors->get('status')" class="mt-2" />
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-3">
+                                <x-primary-button>{{ __('Simpan Status') }}</x-primary-button>
+                                <a href="{{ route('pekerja.tugas.index') }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+                                    {{ __('Kembali') }}
+                                </a>
+                            </div>
+                        </form>
+                    @endif
                 </div>
             </div>
 
             <div class="bg-white overflow-hidden shadow-sm rounded-2xl ring-1 ring-slate-100">
                 <div class="p-4 sm:p-6 text-gray-900 flex flex-col gap-4">
                     <div class="flex items-center justify-between gap-4">
-                        <h3 class="text-lg font-semibold text-slate-900">{{ __('Jadwal Pekerjaan') }}</h3>
+                        <h3 class="text-lg font-semibold text-slate-900">{{ __('Jadwal Pelaksanaan') }}</h3>
                         <a href="{{ route('pekerja.jadwal.index') }}" class="text-sm text-green-700 hover:text-green-900">{{ __('Semua jadwal') }}</a>
                     </div>
+                    @if ($batasWaktu = $tugas->batasWaktuPenyelesaian())
+                        <p class="text-sm text-slate-600">{{ __('Batas penilaian penyelesaian mengikuti akhir jadwal terakhir') }} <strong>{{ $batasWaktu->format('d/m/Y H:i') }}</strong></p>
+                    @endif
                     <div class="overflow-x-auto rounded-xl border border-slate-100">
                         <table class="min-w-full divide-y divide-slate-100">
                             <thead class="bg-slate-50">
@@ -101,7 +127,9 @@
                 <div class="p-4 sm:p-6 text-gray-900 flex flex-col gap-4">
                     <div class="flex items-center justify-between gap-4">
                         <h3 class="text-lg font-semibold text-slate-900">{{ __('Laporan Pekerjaan') }}</h3>
-                        <a href="{{ route('pekerja.laporan.create', ['tugas_id' => $tugas->id]) }}" class="text-sm text-green-700 hover:text-green-900">{{ __('Kirim laporan') }}</a>
+                        @if ($tugas->status !== 'ditutup' && $tugas->laporanPekerjaans->isEmpty())
+                            <a href="{{ route('pekerja.laporan.create', ['tugas_id' => $tugas->id]) }}" class="text-sm font-semibold text-green-700 hover:text-green-900">{{ __('Kirim laporan') }}</a>
+                        @endif
                     </div>
                     <div class="flex flex-col gap-3">
                         @forelse ($tugas->laporanPekerjaans as $laporan)

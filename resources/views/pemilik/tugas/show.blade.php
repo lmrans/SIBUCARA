@@ -42,7 +42,10 @@
 
             <div class="bg-white overflow-hidden shadow-sm rounded-2xl ring-1 ring-slate-100">
                 <div class="p-4 sm:p-6 text-gray-900 flex flex-col gap-4">
-                    <h3 class="text-lg font-semibold text-slate-900">{{ __('Jadwal Pekerjaan') }}</h3>
+                    <h3 class="text-lg font-semibold text-slate-900">{{ __('Jadwal Pelaksanaan') }}</h3>
+                    @if ($batasWaktu = $tugas->batasWaktuPenyelesaian())
+                        <p class="text-sm text-slate-600">{{ __('Batas penilaian penyelesaian mengikuti akhir jadwal terakhir') }} <strong>{{ $batasWaktu->format('d/m/Y H:i') }}</strong></p>
+                    @endif
                     <div class="overflow-x-auto rounded-xl border border-slate-100">
                         <table class="min-w-full divide-y divide-slate-100">
                             <thead class="bg-slate-50">

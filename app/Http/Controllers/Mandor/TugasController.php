@@ -29,7 +29,7 @@ class TugasController extends Controller
     {
         return $request->user()->keanggotaan()
             ->where('status', 'disetujui')
-            ->with('pertanian:id,nama_pertanian')
+            ->with('pertanian:id,nama_pertanian,lokasi')
             ->get()
             ->pluck('pertanian')
             ->filter(fn ($pertanian) => $pertanian instanceof Pertanian)
@@ -61,9 +61,14 @@ class TugasController extends Controller
     {
         return KegiatanBudidaya::query()
             ->whereHas('tanaman', fn (Builder $query) => $query->where('pertanian_id', $pertanian->id))
-            ->with('tanaman:id,nama_tanaman,pertanian_id')
+            ->with([
+                'tanaman:id,nama_tanaman,jenis,jumlah,tanggal_tanam,status,tahap_pertumbuhan,kondisi_tanaman,pertanian_id,lahan_id',
+                'tanaman.lahan:id,kode_lahan',
+            ])
             ->orderBy('nama_kegiatan')
-            ->get(['id', 'tanaman_id', 'nama_kegiatan']);
+            ->orderBy('tanggal')
+            ->orderBy('id')
+            ->get(['id', 'tanaman_id', 'nama_kegiatan', 'tanggal', 'deskripsi', 'status']);
     }
 
     /**

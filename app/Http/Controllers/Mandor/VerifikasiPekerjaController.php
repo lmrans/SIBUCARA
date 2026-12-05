@@ -4,11 +4,15 @@ namespace App\Http\Controllers\Mandor;
 
 use App\Http\Controllers\Controller;
 use App\Models\Membership;
+use App\Models\Notifikasi;
+use App\Models\Pertanian;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class VerifikasiPekerjaController extends Controller
 {
@@ -54,6 +58,7 @@ class VerifikasiPekerjaController extends Controller
 
         return view('mandor.verifikasi-pekerja.show', [
             'pengajuan' => $verifikasiPekerja->load(['user', 'pertanian', 'divalidasiOleh']),
+            'genders' => Membership::GENDERS,
         ]);
     }
 
@@ -65,11 +70,44 @@ class VerifikasiPekerjaController extends Controller
             'status' => ['required', Rule::in(['disetujui', 'ditolak'])],
         ]);
 
-        $verifikasiPekerja->update([
-            'status' => $validated['status'],
-            'divalidasi_oleh' => $request->user()->id,
-            'tanggal_verifikasi' => now(),
-        ]);
+        $judul = $validated['status'] === 'disetujui'
+            ? 'Lamaran Pekerja Disetujui'
+            : 'Lamaran Pekerja Ditolak';
+        $mandorId = $request->user()->id;
+
+        DB::transaction(function () use ($verifikasiPekerja, $validated, $mandorId, $judul): void {
+            $pertanian = Pertanian::query()
+                ->lockForUpdate()
+                ->findOrFail($verifikasiPekerja->pertanian_id);
+
+            if ($validated['status'] === 'disetujui' && $pertanian->kuota_pekerja !== null) {
+                $pekerjaAktif = Membership::query()
+                    ->where('pertanian_id', $pertanian->id)
+                    ->where('status', 'disetujui')
+                    ->whereHas('user', fn ($query) => $query->where('role', 'pekerja'))
+                    ->count();
+
+                if ($pekerjaAktif >= $pertanian->kuota_pekerja) {
+                    throw ValidationException::withMessages([
+                        'status' => 'Kuota pekerja pertanian ini sudah penuh.',
+                    ]);
+                }
+            }
+
+            $verifikasiPekerja->update([
+                'status' => $validated['status'],
+                'divalidasi_oleh' => $mandorId,
+                'tanggal_verifikasi' => now(),
+            ]);
+
+            Notifikasi::create([
+                'user_id' => $verifikasiPekerja->user_id,
+                'judul' => $judul,
+                'pesan' => 'Lamaran Anda untuk bergabung ke pertanian '.$pertanian->nama_pertanian.' telah '.$validated['status'].'.',
+                'jenis' => 'pengajuan_pekerja_'.$validated['status'],
+                'status_baca' => 'belum_dibaca',
+            ]);
+        });
 
         return redirect()->route('mandor.verifikasi-pekerja.index')
             ->with('success', 'Pengajuan pekerja berhasil diverifikasi.');

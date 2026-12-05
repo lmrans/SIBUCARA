@@ -23,8 +23,40 @@
                             <dd class="mt-1 text-sm text-gray-900">{{ $pengajuan->pertanian?->nama_pertanian ?? '-' }}</dd>
                         </div>
                         <div>
+                            <dt class="text-sm font-medium text-gray-500">{{ __('Jenis kelamin') }}</dt>
+                            <dd class="mt-1 text-sm text-gray-900">{{ $genders[$pengajuan->gender] ?? '-' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm font-medium text-gray-500">{{ __('Usia') }}</dt>
+                            <dd class="mt-1 text-sm text-gray-900">{{ $pengajuan->usia ? $pengajuan->usia.' tahun' : '-' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm font-medium text-gray-500">{{ __('No. HP / WhatsApp') }}</dt>
+                            <dd class="mt-1 text-sm text-gray-900">{{ $pengajuan->no_hp ?: '-' }}</dd>
+                        </div>
+                        <div>
                             <dt class="text-sm font-medium text-gray-500">{{ __('Tanggal Pengajuan') }}</dt>
                             <dd class="mt-1 text-sm text-gray-900">{{ $pengajuan->tanggal_pengajuan?->format('d M Y') ?? '-' }}</dd>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <dt class="text-sm font-medium text-gray-500">{{ __('Alamat') }}</dt>
+                            <dd class="mt-1 whitespace-pre-line text-sm text-gray-900">{{ $pengajuan->alamat ?: '-' }}</dd>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <dt class="text-sm font-medium text-gray-500">{{ __('Pengalaman kerja') }}</dt>
+                            <dd class="mt-1 whitespace-pre-line text-sm text-gray-900">{{ $pengajuan->pengalaman_kerja ?: __('Belum dicantumkan.') }}</dd>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <dt class="text-sm font-medium text-gray-500">{{ __('Pas foto') }}</dt>
+                            <dd class="mt-1 text-sm text-gray-900">
+                                @if ($pengajuan->foto)
+                                    <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($pengajuan->foto) }}" target="_blank" rel="noopener noreferrer">
+                                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($pengajuan->foto) }}" alt="{{ __('Pas foto').' '.($pengajuan->user?->name ?? '') }}" class="h-28 w-28 rounded-xl object-cover ring-1 ring-slate-200">
+                                    </a>
+                                @else
+                                    {{ __('Tidak dilampirkan.') }}
+                                @endif
+                            </dd>
                         </div>
                     </dl>
 

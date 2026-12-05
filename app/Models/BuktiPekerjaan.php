@@ -15,7 +15,13 @@ class BuktiPekerjaan extends Model
         'nama_file',
         'path_file',
         'tipe_file',
+        'ditambahkan_saat_revisi',
     ];
+
+    protected function casts(): array
+    {
+        return ['ditambahkan_saat_revisi' => 'boolean'];
+    }
 
     public function laporanPekerjaan(): BelongsTo
     {

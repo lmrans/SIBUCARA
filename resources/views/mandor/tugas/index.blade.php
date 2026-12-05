@@ -77,7 +77,7 @@
                     @if ($selectedPertanian)
                         <section aria-labelledby="task-summary-heading" class="flex flex-col gap-3">
                             <h3 id="task-summary-heading" class="text-sm font-semibold text-slate-800">{{ __('Ringkasan Tugas') }}</h3>
-                            <dl class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                            <dl class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                                 <div class="rounded-xl bg-slate-50 p-4">
                                     <dt class="text-sm text-slate-600">{{ __('Total tugas') }}</dt>
                                     <dd class="mt-1 text-2xl font-semibold text-slate-900">{{ $ringkasan['total'] }}</dd>
@@ -91,7 +91,59 @@
                             </dl>
                         </section>
 
-                        <div class="overflow-x-auto rounded-xl border border-slate-100">
+                        <ul class="grid gap-3 sm:grid-cols-2 lg:hidden">
+                            @forelse ($tugas as $tugasItem)
+                                <li class="flex flex-col gap-3 rounded-xl border border-slate-200 p-4">
+                                    <div>
+                                        <a href="{{ route('mandor.tugas.show', $tugasItem) }}" class="break-words font-semibold text-green-700 hover:underline">{{ $tugasItem->judul_tugas }}</a>
+                                        <p class="mt-1 text-sm text-slate-600">{{ $tugasItem->budidaya?->nama_kegiatan ?? '—' }} · {{ $tugasItem->budidaya?->tanaman?->nama_tanaman ?? '—' }}</p>
+                                    </div>
+                                    <dl class="grid grid-cols-2 gap-3 text-sm">
+                                        <div>
+                                            <dt class="text-xs text-slate-500">{{ __('Status') }}</dt>
+                                            <dd>{{ $statusLabels[$tugasItem->status] ?? $tugasItem->status }}</dd>
+                                        </div>
+                                        <div>
+                                            <dt class="text-xs text-slate-500">{{ __('Prioritas') }}</dt>
+                                            <dd>{{ $prioritasLabels[$tugasItem->prioritas] ?? $tugasItem->prioritas }}</dd>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <dt class="text-xs text-slate-500">{{ __('Penanggung Jawab') }}</dt>
+                                            <dd class="break-words">{{ $tugasItem->ditugaskanKe?->name ?? '—' }}</dd>
+                                        </div>
+                                        <div>
+                                            <dt class="text-xs text-slate-500">{{ __('Jadwal Pelaksanaan') }}</dt>
+                                            <dd>
+                                                @if ($jadwal = $tugasItem->jadwalPekerjaans->first())
+                                                    {{ $jadwal->tanggal?->format('d M Y') }}
+                                                    <div class="text-xs"><x-jadwal-waktu :mulai="$jadwal->waktu_mulai" :selesai="$jadwal->waktu_selesai" /></div>
+                                                    @if ($tugasItem->jadwalPekerjaans->count() > 1)
+                                                        <span class="text-xs text-slate-600">{{ __('dan :count jadwal lainnya', ['count' => $tugasItem->jadwalPekerjaans->count() - 1]) }}</span>
+                                                    @endif
+                                                @else
+                                                    {{ __('Belum dijadwalkan') }}
+                                                @endif
+                                            </dd>
+                                        </div>
+                                    </dl>
+                                    <details class="text-sm">
+                                        <summary class="cursor-pointer font-medium text-slate-600">{{ __('Lainnya') }}</summary>
+                                        <div class="mt-2 flex flex-wrap gap-3">
+                                            <a href="{{ route('mandor.tugas.edit', ['tugas' => $tugasItem, 'pertanian_id' => $selectedPertanian->id]) }}" class="text-green-700 hover:underline">{{ __('Edit') }}</a>
+                                            <form method="POST" action="{{ route('mandor.tugas.destroy', $tugasItem) }}" onsubmit="return confirm('{{ __('Yakin ingin menghapus tugas ini?') }}');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="text-red-700 hover:underline">{{ __('Hapus') }}</button>
+                                            </form>
+                                        </div>
+                                    </details>
+                                </li>
+                            @empty
+                                <li class="col-span-full rounded-xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500">{{ __('Belum ada tugas yang cocok dengan pilihan ini.') }}</li>
+                            @endforelse
+                        </ul>
+
+                        <div class="hidden overflow-x-auto rounded-xl border border-slate-100 lg:block">
                             <table class="min-w-full divide-y divide-slate-100">
                                 <thead class="bg-slate-50">
                                     <tr>

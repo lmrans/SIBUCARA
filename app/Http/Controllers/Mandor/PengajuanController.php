@@ -14,19 +14,29 @@ use Illuminate\Validation\Rule;
 class PengajuanController extends Controller
 {
     /**
-     * Pertanian yang masih bisa diajukan oleh mandor.
+     * Pertanian yang belum memiliki pengajuan aktif dari mandor ini.
+     *
+     * Lowongan tertutup tetap disertakan agar mandor mengetahui statusnya.
      *
      * @return Collection<int, Pertanian>
      */
-    private function pertanianTersedia(Request $request): Collection
+    private function pertanianPilihan(Request $request): Collection
     {
         return Pertanian::query()
             ->whereDoesntHave('memberships', fn ($query) => $query
                 ->where('user_id', $request->user()->id)
                 ->whereIn('status', ['menunggu', 'disetujui']))
+            ->select(['id', 'pemilik_id', 'nama_pertanian', 'lokasi', 'luas_lahan', 'satuan_luas', 'deskripsi', 'menerima_mandor'])
             ->with('pemilik:id,name')
+            ->withCount([
+                'memberships as pelamar_mandor_menunggu_count' => fn ($query) => $query
+                    ->where('status', 'menunggu')
+                    ->whereHas('user', fn ($query) => $query->where('role', 'mandor')),
+            ])
+            ->orderByDesc('menerima_mandor')
+            ->orderBy('pelamar_mandor_menunggu_count')
             ->orderBy('nama_pertanian')
-            ->get(['id', 'pemilik_id', 'nama_pertanian', 'lokasi', 'luas_lahan', 'satuan_luas', 'deskripsi']);
+            ->get();
     }
 
     public function index(Request $request): View
@@ -39,10 +49,12 @@ class PengajuanController extends Controller
             ->latest('tanggal_pengajuan')
             ->paginate(10);
 
+        $pertanians = $this->pertanianPilihan($request);
+
         return view('mandor.pengajuan.index', [
             'pengajuans' => $pengajuans,
             'statuses' => Membership::STATUSES,
-            'pertanianTersedia' => $this->pertanianTersedia($request),
+            'pertanians' => $pertanians,
         ]);
     }
 
@@ -50,8 +62,11 @@ class PengajuanController extends Controller
     {
         abort_unless($request->user()->isMandor(), 403);
 
+        $pertanians = $this->pertanianPilihan($request);
+
         return view('mandor.pengajuan.create', [
-            'pertanians' => $this->pertanianTersedia($request),
+            'pertanians' => $pertanians,
+            'lowonganTerbuka' => $pertanians->contains(fn (Pertanian $pertanian): bool => $pertanian->menerima_mandor),
         ]);
     }
 
@@ -60,13 +75,18 @@ class PengajuanController extends Controller
         abort_unless($request->user()->isMandor(), 403);
 
         $validated = $request->validate([
-            'pertanian_id' => ['required', Rule::exists('pertanians', 'id')],
+            'pertanian_id' => [
+                'required',
+                Rule::exists('pertanians', 'id')->where('menerima_mandor', true),
+            ],
             'no_hp' => ['required', 'string', 'max:20'],
             'foto' => ['nullable', 'file', 'mimes:jpg,jpeg,png', 'extensions:jpg,jpeg,png', 'max:2048'],
             'riwayat_pendidikan' => ['required', 'string', 'max:2000'],
             'cv' => ['nullable', 'file', 'mimes:pdf,doc,docx', 'extensions:pdf,doc,docx', 'max:4096'],
             'pengalaman_kerja' => ['nullable', 'string', 'max:2000'],
             'alamat' => ['required', 'string', 'max:1000'],
+        ], [
+            'pertanian_id.exists' => 'Pertanian ini sedang tidak membuka rekrutmen Mandor.',
         ]);
 
         $sudahMengajukan = Membership::query()

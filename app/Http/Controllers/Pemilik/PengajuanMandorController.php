@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Pemilik;
 
 use App\Http\Controllers\Controller;
 use App\Models\Membership;
+use App\Models\Notifikasi;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class PengajuanMandorController extends Controller
@@ -32,6 +34,11 @@ class PengajuanMandorController extends Controller
         abort_unless($pengajuanMandor->pertanian?->pemilik_id === $request->user()->id, 404);
         abort_unless($pengajuanMandor->user?->isMandor(), 404);
 
+        if ($pengajuanMandor->dilihat_pemilik_pada === null) {
+            $pengajuanMandor->dilihat_pemilik_pada = now();
+            $pengajuanMandor->save();
+        }
+
         return view('pemilik.pengajuan-mandor.show', [
             'pengajuan' => $pengajuanMandor->load(['user', 'pertanian']),
         ]);
@@ -47,11 +54,27 @@ class PengajuanMandorController extends Controller
             'status' => ['required', Rule::in(['disetujui', 'ditolak'])],
         ]);
 
-        $pengajuanMandor->update([
-            'status' => $validated['status'],
-            'divalidasi_oleh' => $request->user()->id,
-            'tanggal_verifikasi' => now()->toDateString(),
-        ]);
+        $statusSebelumnya = $pengajuanMandor->status;
+        $namaPertanian = $pengajuanMandor->pertanian?->nama_pertanian ?? 'pertanian';
+        $pemilikId = $request->user()->id;
+
+        DB::transaction(function () use ($pengajuanMandor, $validated, $statusSebelumnya, $namaPertanian, $pemilikId): void {
+            $pengajuanMandor->update([
+                'status' => $validated['status'],
+                'divalidasi_oleh' => $pemilikId,
+                'tanggal_verifikasi' => now()->toDateString(),
+            ]);
+
+            if ($validated['status'] === 'disetujui' && $statusSebelumnya !== 'disetujui') {
+                Notifikasi::create([
+                    'user_id' => $pengajuanMandor->user_id,
+                    'judul' => 'Pengajuan Mandor Disetujui',
+                    'pesan' => 'Pengajuan Anda untuk bergabung ke pertanian '.$namaPertanian.' telah disetujui.',
+                    'jenis' => 'pengajuan_mandor_disetujui',
+                    'status_baca' => 'belum_dibaca',
+                ]);
+            }
+        });
 
         return redirect()->route('pemilik.pengajuan-mandor.index')
             ->with('success', 'Pengajuan Mandor berhasil '.$validated['status'].'.');

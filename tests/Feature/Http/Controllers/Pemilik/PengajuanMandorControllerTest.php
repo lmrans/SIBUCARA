@@ -6,6 +6,7 @@ use App\Models\Membership;
 use App\Models\Pertanian;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -55,6 +56,81 @@ class PengajuanMandorControllerTest extends TestCase
             ->assertDontSee('Calon Pekerja Sendiri')
             ->assertViewHas('pengajuans', fn ($pengajuans): bool => $pengajuans->total() === 1
                 && $pengajuans->first()->id === $pengajuan->id);
+
+        $this->assertNull($pengajuan->fresh()->dilihat_pemilik_pada);
+    }
+
+    public function test_owner_navigation_shows_only_unread_applications_for_owned_farms(): void
+    {
+        $pemilik = User::factory()->pemilik()->create();
+        $pertanian = Pertanian::factory()->create(['pemilik_id' => $pemilik->id]);
+        $unreadMandor = User::factory()->mandor()->create(['name' => 'Mandor Belum Dilihat']);
+        Membership::factory()->create([
+            'pertanian_id' => $pertanian->id,
+            'user_id' => $unreadMandor->id,
+            'status' => 'menunggu',
+        ]);
+
+        $resolvedMandor = User::factory()->mandor()->create(['name' => 'Mandor Sudah Diverifikasi']);
+        Membership::factory()->create([
+            'pertanian_id' => $pertanian->id,
+            'user_id' => $resolvedMandor->id,
+            'status' => 'disetujui',
+        ]);
+
+        $seenMandor = User::factory()->mandor()->create(['name' => 'Mandor Sudah Dilihat']);
+        $seenApplication = Membership::factory()->create([
+            'pertanian_id' => $pertanian->id,
+            'user_id' => $seenMandor->id,
+            'status' => 'menunggu',
+        ]);
+        $seenApplication->dilihat_pemilik_pada = now();
+        $seenApplication->save();
+
+        $pemilikLain = User::factory()->pemilik()->create();
+        $pertanianLain = Pertanian::factory()->create(['pemilik_id' => $pemilikLain->id]);
+        $mandorLain = User::factory()->mandor()->create(['name' => 'Mandor Pemilik Lain']);
+        Membership::factory()->create([
+            'pertanian_id' => $pertanianLain->id,
+            'user_id' => $mandorLain->id,
+            'status' => 'menunggu',
+        ]);
+
+        $response = $this->actingAs($pemilik)->get(route('pemilik.dashboard'));
+
+        $response
+            ->assertOk()
+            ->assertSee('1 pengajuan belum dilihat')
+            ->assertSee('Mandor Belum Dilihat')
+            ->assertDontSee('Mandor Sudah Diverifikasi')
+            ->assertDontSee('Mandor Sudah Dilihat')
+            ->assertDontSee('Mandor Pemilik Lain');
+    }
+
+    public function test_navigasi_pemilik_membatasi_pratinjau_pengajuan_dan_query(): void
+    {
+        $pemilik = User::factory()->pemilik()->create();
+        $pertanian = Pertanian::factory()->for($pemilik, 'pemilik')->create();
+        $pengajuan = Membership::factory()->count(12)->for($pertanian)->create([
+            'status' => 'menunggu',
+            'tanggal_pengajuan' => '2026-11-12',
+        ]);
+
+        $this->actingAs($pemilik);
+        DB::enableQueryLog();
+        try {
+            $response = $this->get(route('profile.edit'));
+            $jumlahQuery = count(DB::getQueryLog());
+        } finally {
+            DB::disableQueryLog();
+            DB::flushQueryLog();
+        }
+
+        $response->assertOk()
+            ->assertSee('12 pengajuan belum dilihat')
+            ->assertSee(route('pemilik.pengajuan-mandor.show', $pengajuan->last()))
+            ->assertDontSee('href="'.route('pemilik.pengajuan-mandor.show', $pengajuan->first()).'"', false);
+        $this->assertLessThanOrEqual(4, $jumlahQuery);
     }
 
     public function test_shows_applicant_details_on_the_review_page(): void
@@ -81,6 +157,8 @@ class PengajuanMandorControllerTest extends TestCase
             ->assertSee('SMA Negeri 1 Mamuju')
             ->assertSee('Mengelola kebun kakao.')
             ->assertSee('Jl. Poros Mamuju No. 10');
+
+        $this->assertNotNull($pengajuan->fresh()->dilihat_pemilik_pada);
     }
 
     public function test_redirects_guests_to_login(): void
@@ -127,6 +205,19 @@ class PengajuanMandorControllerTest extends TestCase
             now()->toDateString(),
             $pengajuan->fresh()->tanggal_verifikasi?->toDateString()
         );
+        $this->assertDatabaseHas('notifikasis', [
+            'user_id' => $pengajuan->user_id,
+            'judul' => 'Pengajuan Mandor Disetujui',
+            'jenis' => 'pengajuan_mandor_disetujui',
+            'status_baca' => 'belum_dibaca',
+        ]);
+
+        $this->actingAs($pemilik)->put(
+            route('pemilik.pengajuan-mandor.update', $pengajuan),
+            ['status' => 'disetujui']
+        );
+
+        $this->assertDatabaseCount('notifikasis', 1);
     }
 
     public function test_rejects_an_application(): void
@@ -145,6 +236,7 @@ class PengajuanMandorControllerTest extends TestCase
 
         $response->assertRedirect(route('pemilik.pengajuan-mandor.index'));
         $this->assertDatabaseHas('memberships', ['id' => $pengajuan->id, 'status' => 'ditolak']);
+        $this->assertDatabaseCount('notifikasis', 0);
     }
 
     public function test_rejects_an_invalid_status(): void
@@ -207,5 +299,6 @@ class PengajuanMandorControllerTest extends TestCase
         $response = $this->actingAs($pemilik)->get(route('pemilik.pengajuan-mandor.show', $pengajuan));
 
         $response->assertNotFound();
+        $this->assertNull($pengajuan->fresh()->dilihat_pemilik_pada);
     }
 }

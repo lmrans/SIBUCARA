@@ -17,8 +17,8 @@ class LaporanPekerjaan extends Model
     public const STATUS_VALIDASI = [
         'menunggu' => 'Menunggu',
         'disetujui' => 'Disetujui',
-        'ditolak' => 'Ditolak',
-        'revisi' => 'Revisi',
+        'ditolak' => 'Ditolak (Final)',
+        'revisi' => 'Perlu Revisi',
     ];
 
     protected $fillable = [

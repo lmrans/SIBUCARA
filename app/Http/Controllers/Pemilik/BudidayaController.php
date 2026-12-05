@@ -42,8 +42,26 @@ class BudidayaController extends Controller
     private function tanamanOptions(int $pemilikId): Collection
     {
         return Tanaman::whereHas('pertanian', fn ($q) => $q->where('pemilik_id', $pemilikId))
+            ->with([
+                'pertanian:id,nama_pertanian',
+                'lahan:id,kode_lahan',
+            ])
             ->orderBy('nama_tanaman')
-            ->get(['id', 'nama_tanaman']);
+            ->orderBy('jenis')
+            ->orderBy('pertanian_id')
+            ->orderBy('id')
+            ->get([
+                'id',
+                'pertanian_id',
+                'lahan_id',
+                'nama_tanaman',
+                'jenis',
+                'jumlah',
+                'tanggal_tanam',
+                'status',
+                'tahap_pertumbuhan',
+                'kondisi_tanaman',
+            ]);
     }
 
     public function index(Request $request): View

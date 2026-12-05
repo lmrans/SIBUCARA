@@ -2,7 +2,10 @@
 
 namespace Tests\Feature\Http\Controllers\Pemilik;
 
+use App\Models\Panen;
+use App\Models\Penjualan;
 use App\Models\Pertanian;
+use App\Models\Tanaman;
 use App\Models\TransaksiKeuangan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -62,6 +65,31 @@ class KeuanganControllerTest extends TestCase
         $response = $this->get(route('pemilik.keuangan.index'));
 
         $response->assertRedirect(route('login'));
+    }
+
+    public function test_pemasukan_penjualan_hanya_dapat_dikelola_dari_penjualan_terkait(): void
+    {
+        $pemilik = User::factory()->pemilik()->create();
+        $pertanian = Pertanian::factory()->for($pemilik, 'pemilik')->create();
+        $tanaman = Tanaman::factory()->for($pertanian)->create();
+        $penjualan = Penjualan::factory()->for(Panen::factory()->for($tanaman))->create();
+        $transaksi = TransaksiKeuangan::factory()->for($pertanian)->for($penjualan)->create([
+            'jumlah' => 2000,
+            'jenis' => 'pemasukan',
+        ]);
+
+        $this->actingAs($pemilik)->get(route('pemilik.keuangan.show', $transaksi))
+            ->assertOk()
+            ->assertSee(route('pemilik.penjualan.show', $penjualan));
+        $this->get(route('pemilik.keuangan.edit', $transaksi))->assertConflict();
+        $this->put(route('pemilik.keuangan.update', $transaksi), $this->dataTransaksi($pertanian))->assertConflict();
+        $this->delete(route('pemilik.keuangan.destroy', $transaksi))->assertConflict();
+        $this->assertDatabaseHas('transaksi_keuangans', [
+            'id' => $transaksi->id,
+            'penjualan_id' => $penjualan->id,
+            'jumlah' => 2000,
+            'jenis' => 'pemasukan',
+        ]);
     }
 
     #[DataProvider('unprivilegedRoles')]

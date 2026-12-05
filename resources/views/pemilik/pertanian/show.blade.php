@@ -25,6 +25,16 @@
                                 {{ __('Setara') }} {{ implode(' · ', $pertanian->padananLuasLahan()) }}
                             </dd>
                         </div>
+                        <div>
+                            <dt class="text-sm font-medium text-gray-500">{{ __('Lowongan Mandor') }}</dt>
+                            <dd class="mt-1">
+                                @if ($pertanian->menerima_mandor)
+                                    <span class="rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-700">{{ __('Dibuka') }}</span>
+                                @else
+                                    <span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">{{ __('Ditutup') }}</span>
+                                @endif
+                            </dd>
+                        </div>
                         <div class="sm:col-span-2">
                             <dt class="text-sm font-medium text-gray-500">{{ __('Deskripsi') }}</dt>
                             <dd class="mt-1 text-sm text-gray-900 whitespace-pre-line">{{ $pertanian->deskripsi ?: '-' }}</dd>
@@ -32,6 +42,12 @@
                     </dl>
 
                     <div class="flex flex-wrap items-center gap-3">
+                        <a href="{{ route('pemilik.tanaman.index', ['pertanian_id' => $pertanian->id]) }}" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-sm text-slate-700 shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-2 transition ease-in-out duration-150">
+                            {{ __('Lihat Tanaman') }}
+                        </a>
+                        <a href="{{ route('pemilik.budidaya.index', ['pertanian_id' => $pertanian->id]) }}" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-sm text-slate-700 shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-2 transition ease-in-out duration-150">
+                            {{ __('Pantau Budidaya') }}
+                        </a>
                         <a href="{{ route('pemilik.pertanian.edit', $pertanian) }}" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#2e7d32] border border-transparent rounded-xl font-semibold text-sm text-white shadow-sm hover:bg-[#1b5e20] focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-2 transition ease-in-out duration-150">
                             {{ __('Edit') }}
                         </a>

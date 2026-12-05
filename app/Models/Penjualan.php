@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 class Penjualan extends Model
 {
@@ -38,5 +40,24 @@ class Penjualan extends Model
     public function transaksiKeuangans(): HasMany
     {
         return $this->hasMany(TransaksiKeuangan::class, 'penjualan_id');
+    }
+
+    /** @param array{search?: ?string, bulan?: ?string} $filters */
+    public function scopeFilter(Builder $query, array $filters): void
+    {
+        if (filled($filters['search'] ?? null)) {
+            $term = '%'.$filters['search'].'%';
+            $query->where(fn (Builder $query) => $query
+                ->where('pembeli', 'like', $term)
+                ->orWhereHas('panen.tanaman', fn (Builder $query) => $query->where('nama_tanaman', 'like', $term)));
+        }
+
+        if (filled($filters['bulan'] ?? null)) {
+            $awalBulan = Carbon::parse($filters['bulan'].'-01');
+            $query->whereBetween('tanggal_penjualan', [
+                $awalBulan->toDateString(),
+                $awalBulan->copy()->endOfMonth()->format('Y-m-d H:i:s.u'),
+            ]);
+        }
     }
 }

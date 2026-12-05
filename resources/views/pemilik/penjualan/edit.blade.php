@@ -13,6 +13,7 @@
                     @method('PUT')
 
                     @include('pemilik.penjualan._form', ['penjualan' => $penjualan])
+                    <p class="text-sm text-slate-600">{{ __('Perubahan penjualan juga memperbarui transaksi pemasukan terkait.') }}</p>
 
                     <div class="flex flex-wrap items-center gap-3">
                         <x-primary-button>{{ __('Simpan Perubahan') }}</x-primary-button>

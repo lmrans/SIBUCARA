@@ -25,6 +25,8 @@ class PertanianFactory extends Factory
             'luas_lahan' => fake()->randomFloat(2, 1, 100),
             'satuan_luas' => Pertanian::DEFAULT_SATUAN_LUAS,
             'deskripsi' => fake()->sentence(),
+            'menerima_mandor' => false,
+            'menerima_pekerja' => false,
         ];
     }
 }
