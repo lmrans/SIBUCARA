@@ -2,30 +2,37 @@
 
     <div class="min-h-screen grid lg:grid-cols-2 bg-white">
 
-        {{-- LEFT PANEL --}}
-        <div class="hidden lg:flex flex-col justify-between bg-[#f4f7f6] p-12 xl:p-16">
+        <div class="hidden lg:flex relative flex-col justify-between p-12 xl:p-16 overflow-hidden bg-slate-900">
 
-            <a href="{{ url('/') }}" class="flex items-center gap-3">
-                <div class="w-12 h-12 rounded-xl bg-green-100 flex items-center justify-center text-2xl">
+            {{-- BACKGROUND IMAGE --}}
+            <img src="{{ asset('assets/img/background.png') }}"
+                 alt="Pertanian Cabai Rawit"
+                 class="absolute inset-0 w-full h-full object-cover object-center">
+
+            <div class="absolute inset-0 bg-gradient-to-br from-[#0f2918]/90 via-[#163a24]/85 to-slate-900/95"></div>
+
+            {{-- KONTEN --}}
+            <a href="{{ url('/') }}" class="relative z-10 flex items-center gap-3 w-fit">
+                <div class="w-12 h-12 rounded-xl bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center text-2xl">
                     🌿
                 </div>
 
-                <span class="text-2xl font-extrabold text-slate-800">
-                    SIBUCARA<span class="text-[#288140]">PRO</span>
+                <span class="text-2xl font-extrabold text-white tracking-tight">
+                    SIBUCARA<span class="text-emerald-400">PRO</span>
                 </span>
             </a>
 
-            <div class="max-w-lg">
-                <span class="inline-flex px-4 py-2 rounded-full bg-green-100 text-[#288140] text-sm font-bold">
+            <div class="relative z-10 max-w-lg">
+                <span class="inline-flex px-4 py-2 rounded-full bg-emerald-500/20 border border-emerald-400/30 backdrop-blur-sm text-emerald-300 text-sm font-bold">
                     Selamat Datang Kembali
                 </span>
 
-                <h1 class="mt-7 text-4xl xl:text-5xl font-extrabold text-slate-900 leading-tight">
+                <h1 class="mt-7 text-4xl xl:text-5xl font-extrabold text-white leading-tight">
                     Kelola Pertanian Cabai Rawit
-                    <span class="text-[#288140]">Lebih Mudah.</span>
+                    <span class="text-emerald-400">Lebih Mudah.</span>
                 </h1>
 
-                <p class="mt-6 text-slate-600 leading-relaxed text-lg">
+                <p class="mt-6 text-slate-200 leading-relaxed text-lg">
                     Masuk ke akun SIBUCARA PRO untuk mengelola dan
                     memantau kegiatan budidaya cabai rawit.
                 </p>
@@ -33,39 +40,39 @@
                 <div class="mt-10 space-y-6">
 
                     <div class="flex items-center gap-4">
-                        <div class="w-12 h-12 shrink-0 rounded-xl bg-white shadow-sm flex items-center justify-center text-2xl">
+                        <div class="w-12 h-12 shrink-0 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 flex items-center justify-center text-2xl">
                             🌱
                         </div>
                         <div>
-                            <h3 class="font-bold text-slate-800">Pengelolaan Budidaya</h3>
-                            <p class="text-sm text-slate-500 mt-1">Kelola kegiatan pertanian lebih terstruktur.</p>
+                            <h3 class="font-bold text-white">Pengelolaan Budidaya</h3>
+                            <p class="text-sm text-slate-300 mt-1">Kelola kegiatan pertanian lebih terstruktur.</p>
                         </div>
                     </div>
 
                     <div class="flex items-center gap-4">
-                        <div class="w-12 h-12 shrink-0 rounded-xl bg-white shadow-sm flex items-center justify-center text-2xl">
+                        <div class="w-12 h-12 shrink-0 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 flex items-center justify-center text-2xl">
                             📊
                         </div>
                         <div>
-                            <h3 class="font-bold text-slate-800">Pemantauan dan Laporan</h3>
-                            <p class="text-sm text-slate-500 mt-1">Pantau perkembangan dan hasil budidaya.</p>
+                            <h3 class="font-bold text-white">Pemantauan dan Laporan</h3>
+                            <p class="text-sm text-slate-300 mt-1">Pantau perkembangan dan hasil budidaya.</p>
                         </div>
                     </div>
 
                     <div class="flex items-center gap-4">
-                        <div class="w-12 h-12 shrink-0 rounded-xl bg-white shadow-sm flex items-center justify-center text-2xl">
+                        <div class="w-12 h-12 shrink-0 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 flex items-center justify-center text-2xl">
                             👥
                         </div>
                         <div>
-                            <h3 class="font-bold text-slate-800">Kolaborasi Pengguna</h3>
-                            <p class="text-sm text-slate-500 mt-1">Menghubungkan pemilik, mandor, dan pekerja.</p>
+                            <h3 class="font-bold text-white">Kolaborasi Pengguna</h3>
+                            <p class="text-sm text-slate-300 mt-1">Menghubungkan pemilik, mandor, dan pekerja.</p>
                         </div>
                     </div>
 
                 </div>
             </div>
 
-            <p class="text-sm text-slate-400">
+            <p class="relative z-10 text-sm text-slate-400">
                 © {{ date('Y') }} SIBUCARA PRO
             </p>
         </div>
