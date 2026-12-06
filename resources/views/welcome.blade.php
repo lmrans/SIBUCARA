@@ -1,4 +1,4 @@
-<!doctype html>
+<miky310505!doctype html>
 <html lang="id">
   <head>
     <meta charset="UTF-8" />
@@ -122,11 +122,14 @@
       class="relative pt-28 pb-20 sm:pb-28 lg:pt-36 lg:pb-40 bg-slate-900 overflow-hidden min-h-[560px] sm:min-h-[600px] flex items-center"
     >
       <!-- Background Image -->
-      <img
-        src="https://images.unsplash.com/photo-1592982537447-6f2334208f34?q=80&w=2000&auto=format&fit=crop"
-        alt="" aria-hidden="true" fetchpriority="high"
-        class="absolute inset-0 w-full h-full object-cover opacity-50"
-      />
+
+<img
+  src="{{ asset('assets/img/background.png') }}"
+  alt=""
+  aria-hidden="true"
+  fetchpriority="high"
+  class="absolute inset-0 w-full h-full object-cover opacity-50"
+/>
       <div
         class="absolute inset-0 bg-gradient-to-r from-slate-900/90 to-transparent"
       ></div>

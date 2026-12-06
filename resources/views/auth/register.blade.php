@@ -7,7 +7,7 @@
         <div class="hidden lg:flex relative flex-col justify-between p-12 xl:p-16 overflow-hidden">
 
             <img
-                src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=85"
+  src="{{ asset('assets/img/background.png') }}"
                 alt="" aria-hidden="true" loading="lazy"
                 class="absolute inset-0 w-full h-full object-cover">
 
