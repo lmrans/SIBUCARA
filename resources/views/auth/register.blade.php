@@ -183,15 +183,17 @@
                             Nomor WhatsApp
                         </label>
 
-                        <input
-                            id="phone"
-                            type="tel"
-                            name="phone"
-                            value="{{ old('phone') }}"
-                            placeholder="Contoh: 08xxxxxxxxxx"
-                            class="w-full px-4 py-3.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#288140] focus:ring-2 focus:ring-green-100 outline-none transition">
-
-                        @error('phone')
+                     <input
+    id="phone"
+    type="tel"
+    inputmode="numeric"
+    pattern="[0-9]*"
+    maxlength="15"
+    name="phone"
+    value="{{ old('phone') }}"
+    oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+    placeholder="Contoh: 08xxxxxxxxxx"
+    class="w-full px-4 py-3.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-[#288140] focus:ring-2 focus:ring-green-100 outline-none transition">                        @error('phone')
                             <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
                         @enderror
                     </div>
